@@ -1,15 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/proxy";
-import { isSupabaseConfigured } from "@/lib/env";
+import {
+  SESSION_COOKIE,
+  isPasswordProtected,
+  isValidSession,
+} from "@/lib/session";
 
+/** When APP_PASSWORD is set, everything except /login needs a valid session cookie. */
 export async function proxy(request: NextRequest) {
-  // Without Supabase configured (e.g. a fresh clone), let pages render their setup notice.
-  if (!isSupabaseConfigured) return NextResponse.next();
-  return updateSession(request);
+  if (!isPasswordProtected() || request.nextUrl.pathname.startsWith("/login"))
+    return NextResponse.next();
+  if (await isValidSession(request.cookies.get(SESSION_COOKIE)?.value))
+    return NextResponse.next();
+
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
+  url.search = "";
+  return NextResponse.redirect(url);
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

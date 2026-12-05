@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
+import { Settings } from "lucide-react";
 import { BottomNav, SideNav } from "@/components/nav";
-import { SetupNotice } from "@/components/setup-notice";
-import { getCurrentUser } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/env";
+import { isPasswordProtected } from "@/lib/session";
+import { signOut } from "@/app/login/actions";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -14,35 +15,35 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="text-lg font-bold md:hidden">
             Shreddy<span className="text-brand">.</span>
           </Link>
-          {isSupabaseConfigured && (
-            <Suspense
-              fallback={
-                <span className="text-sm text-muted-foreground">…</span>
-              }
+          <div className="flex items-center gap-4">
+            <Link
+              href="/settings"
+              aria-label="Settings"
+              className="text-muted-foreground md:hidden"
             >
-              <UserMenu />
+              <Settings className="size-5" />
+            </Link>
+            <Suspense>
+              <SignOut />
             </Suspense>
-          )}
+          </div>
         </header>
-        <main className="flex-1 p-4 pb-24 md:p-8">
-          {isSupabaseConfigured ? children : <SetupNotice />}
-        </main>
+        <main className="flex-1 p-4 pb-24 md:p-8">{children}</main>
       </div>
       <BottomNav />
     </div>
   );
 }
 
-async function UserMenu() {
-  const user = await getCurrentUser();
+async function SignOut() {
+  await connection();
+  if (!isPasswordProtected()) return null;
   return (
-    <form
-      action="/auth/signout"
-      method="post"
-      className="flex items-center gap-3 text-sm"
-    >
-      <span className="text-muted-foreground">{user.email}</span>
-      <button type="submit" className="underline-offset-4 hover:underline">
+    <form action={signOut}>
+      <button
+        type="submit"
+        className="text-sm underline-offset-4 hover:underline"
+      >
         Sign out
       </button>
     </form>

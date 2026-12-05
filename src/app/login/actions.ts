@@ -1,36 +1,25 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { SESSION_COOKIE, isValidSession, sessionToken } from "@/lib/session";
 
-async function origin() {
-  const h = await headers();
-  return h.get("origin") ?? `https://${h.get("host")}`;
+export async function signIn(formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  const token = await sessionToken(password);
+  if (!(await isValidSession(token))) redirect("/login?error=1");
+
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 90,
+  });
+  redirect("/");
 }
 
-export async function signInWithEmail(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim();
-  if (!email) redirect("/login?error=Enter%20your%20email");
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: `${await origin()}/auth/callback` },
-  });
-  if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
-  redirect("/login?sent=1");
-}
-
-export async function signInWithGoogle() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${await origin()}/auth/callback` },
-  });
-  if (error || !data.url)
-    redirect(
-      `/login?error=${encodeURIComponent(error?.message ?? "Sign-in failed")}`,
-    );
-  redirect(data.url);
+export async function signOut() {
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect("/login");
 }

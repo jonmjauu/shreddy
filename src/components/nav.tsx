@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Apple, Dumbbell, Home, LineChart, Scale } from "lucide-react";
+import {
+  Apple,
+  Dumbbell,
+  Home,
+  LineChart,
+  Scale,
+  Settings,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const NAV_ITEMS = [
@@ -12,6 +19,12 @@ export const NAV_ITEMS = [
   { href: "/body", label: "Body", icon: Scale },
   { href: "/progress", label: "Progress", icon: LineChart },
 ] as const;
+
+const SETTINGS = {
+  href: "/settings",
+  label: "Settings",
+  icon: Settings,
+} as const;
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -25,7 +38,7 @@ export function SideNav() {
       <Link href="/" className="mb-6 px-3 text-xl font-bold">
         Shreddy<span className="text-brand">.</span>
       </Link>
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+      {[...NAV_ITEMS, SETTINGS].map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
