@@ -4,6 +4,18 @@ Healthy food choices, training programs and progress tracking in one place: log 
 
 Plan: [Shreddy: Implementation Plan](https://claude.ai/artifact/LziHCJg78Sshg6vbdCt7ft)
 
+## Features
+
+- **Today:** calories and macros left, quick-add per meal, training, weight trend, water.
+- **Food:** search Open Food Facts and USDA, barcode lookup (camera scan where supported), custom foods, recent foods, copy previous day.
+- **Training:** 38-exercise library plus your own, routines, workout logging with last-time hints, rest timer, PR alerts.
+- **Body:** daily weigh-ins with a 7-day average, waist, water.
+- **Progress:** weight chart, weekly weight trend, weekly calories, protein and training volume.
+- **Goal:** calorie and macro targets from Mifflin-St Jeor and your goal rate.
+- **Pantry:** add what you have (e.g. "300 g entrecôte") with best-before dates; pairing and meal ideas update as you add, use expiring items first, and log a meal in one tap (optionally using up the pantry).
+- **Today's gap:** what's left of calories and protein, with foods or meals to close it, plus "use soon" warnings.
+- **Photo estimates:** snap a meal, review the estimated foods and grams, log them.
+
 ## Stack
 
 Next.js (App Router) + TypeScript · Tailwind CSS · Drizzle ORM · Vitest.
@@ -32,6 +44,26 @@ Copy `.env.example` to `.env.local` and set `DATABASE_URL`:
 For Supabase, use the transaction pooler connection string from Project settings > Database.
 
 **Moving between databases:** Settings > Export data downloads everything as JSON; Import on the new install loads it.
+
+## Other settings
+
+| Variable | What it does |
+| --- | --- |
+| `APP_TIMEZONE` | IANA time zone that decides what "today" is, e.g. `Europe/Oslo` (default: server time zone) |
+| `USDA_API_KEY` | Free [USDA key](https://fdc.nal.usda.gov/api-key-signup) for more food searches (`DEMO_KEY` otherwise) |
+
+## AI features (optional)
+
+Meal ideas and photo estimates can use an LLM through [OpenRouter](https://openrouter.ai). Set `OPENROUTER_API_KEY`; without it, meal ideas fall back to built-in pairing rules and photo estimates are off.
+
+Every request asks OpenRouter to route only to providers that **don't collect prompts for training** and **keep zero data** (`provider.data_collection: "deny"`, `provider.zdr: true`), and that support the JSON schema (`require_parameters: true`). For a belt-and-braces setup, also enable ZDR in your [OpenRouter privacy settings](https://openrouter.ai/settings/privacy).
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `OPENROUTER_MODEL` | `openai/gpt-oss-20b` | Meal ideas (cheap, structured output) |
+| `OPENROUTER_VISION_MODEL` | `qwen/qwen3.6-35b-a3b` | Photo estimates (cheap, image input) |
+
+If a model has no compliant provider, OpenRouter returns an error and Shreddy falls back to built-in ideas; pick another model from [openrouter.ai/models?zdr=true](https://openrouter.ai/models?zdr=true).
 
 ## Password protection
 

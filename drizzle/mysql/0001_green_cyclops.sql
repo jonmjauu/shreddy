@@ -1,0 +1,1 @@
+ALTER TABLE `workouts` ADD `exercise_ids` json;

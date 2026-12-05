@@ -7,6 +7,7 @@ import {
   Dumbbell,
   Home,
   LineChart,
+  Refrigerator,
   Scale,
   Settings,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 export const NAV_ITEMS = [
   { href: "/", label: "Today", icon: Home },
   { href: "/food", label: "Food", icon: Apple },
+  { href: "/pantry", label: "Pantry", icon: Refrigerator },
   { href: "/training", label: "Training", icon: Dumbbell },
   { href: "/body", label: "Body", icon: Scale },
   { href: "/progress", label: "Progress", icon: LineChart },

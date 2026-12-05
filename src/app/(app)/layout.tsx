@@ -9,7 +9,13 @@ import { signOut } from "@/app/login/actions";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1">
-      <SideNav />
+      <Suspense
+        fallback={
+          <div className="hidden w-56 shrink-0 border-r border-border md:block" />
+        }
+      >
+        <SideNav />
+      </Suspense>
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b border-border px-4 md:justify-end md:px-8">
           <Link href="/" className="text-lg font-bold md:hidden">
@@ -30,7 +36,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="flex-1 p-4 pb-24 md:p-8">{children}</main>
       </div>
-      <BottomNav />
+      <Suspense>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

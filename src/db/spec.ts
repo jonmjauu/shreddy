@@ -134,6 +134,7 @@ export const SPEC: { [C in CollectionName]: TableSpec<C> } = {
     table: "workouts",
     columns: {
       routineId: opt("str", 36),
+      exerciseIds: opt("json"),
       startedAt: req("ts"),
       endedAt: opt("ts"),
       notes: opt("text"),
@@ -172,6 +173,17 @@ export const SPEC: { [C in CollectionName]: TableSpec<C> } = {
       steps: opt("int"),
     },
     indexes: [["loggedOn"]],
+  },
+  pantryItems: {
+    table: "pantry_items",
+    columns: {
+      name: req("str", 255),
+      grams: opt("num"),
+      foodId: opt("str", 36),
+      expiresOn: opt("day"),
+      addedAt: req("ts"),
+    },
+    indexes: [["expiresOn"]],
   },
 };
 
