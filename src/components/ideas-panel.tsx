@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import type { Ideas } from "@/lib/pantry/ideas";
 import { logIdeaMeal } from "@/app/(app)/pantry/actions";
+import { saveIdeaAsRecipe } from "@/app/(app)/plan/actions";
 
 /**
  * Fetches ideas from /api/ideas whenever `trigger` changes (e.g. after adding a pantry item),
@@ -128,6 +129,7 @@ function MealIdea({ meal }: { meal: Ideas["meals"][number] }) {
   const [mealType, setMealType] = useState("dinner");
   const [usePantry, setUsePantry] = useState(true);
   const [done, setDone] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   return (
     <div className="rounded-lg border border-border p-3">
@@ -185,6 +187,23 @@ function MealIdea({ meal }: { meal: Ideas["meals"][number] }) {
               {pending ? "Logging…" : "Log today"}
             </Button>
           </>
+        )}
+        {saved ? (
+          <span className="text-sm text-brand">Saved to recipes ✓</span>
+        ) : (
+          <Button
+            variant="ghost"
+            className="h-9"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                await saveIdeaAsRecipe(meal);
+                setSaved(true);
+              })
+            }
+          >
+            Save as recipe
+          </Button>
         )}
       </div>
     </div>

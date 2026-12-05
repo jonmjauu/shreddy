@@ -7,6 +7,9 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { getWeights } from "@/lib/data/body";
 import { getFoodLogsBetween } from "@/lib/data/food";
 import { getActiveGoal } from "@/lib/data/profile";
+import { getCheckInInput, getCheckIns } from "@/lib/data/checkin";
+import { Button } from "@/components/ui/button";
+import { saveCheckIn } from "./actions";
 import { getSetsBetween } from "@/lib/data/training";
 import { addDays, lastNDays, todayISO, weekStart } from "@/lib/dates";
 import { sum } from "@/lib/nutrition/totals";
@@ -37,12 +40,17 @@ async function Progress() {
     addDays(firstWeek, 7 * i),
   );
 
-  const [weights, goal, logs, workouts] = await Promise.all([
+  const [weights, goal, logs, workouts, checkIn, history] = await Promise.all([
     getWeights(),
     getActiveGoal(),
     getFoodLogsBetween(firstWeek, today),
     getSetsBetween(`${firstWeek}T00:00:00`, `${today}T23:59:59`),
+    getCheckInInput(today),
+    getCheckIns(),
   ]);
+  const thisWeeksCheckIn = history.find(
+    (c) => c.weekStart === weekStart(today),
+  );
 
   // Weight: last 90 days with the 7-day average, plus a weekly table.
   const series = movingAverage(
@@ -86,6 +94,63 @@ async function Progress() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      {checkIn && (
+        <Card className="lg:col-span-2" data-testid="check-in">
+          <CardTitle>Weekly check-in</CardTitle>
+          <p className="mt-1 text-sm">{checkIn.result.note}</p>
+          {checkIn.result.estimatedTdee && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Estimated real maintenance from your logs and weight:{" "}
+              {checkIn.result.estimatedTdee} kcal a day.
+            </p>
+          )}
+          {thisWeeksCheckIn ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Done for this week
+              {thisWeeksCheckIn.applied
+                ? `: target changed from ${thisWeeksCheckIn.oldKcalTarget} to ${thisWeeksCheckIn.newKcalTarget} kcal.`
+                : ", targets kept."}
+            </p>
+          ) : (
+            checkIn.result.status !== "need-data" && (
+              <form action={saveCheckIn} className="mt-3 flex flex-wrap gap-2">
+                {checkIn.result.status === "adjust" && (
+                  <Button type="submit" name="decision" value="apply">
+                    Change to {checkIn.result.newKcalTarget} kcal
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  name="decision"
+                  value="keep"
+                  variant={
+                    checkIn.result.status === "adjust" ? "outline" : "primary"
+                  }
+                >
+                  Keep {checkIn.goal.kcalTarget} kcal
+                </Button>
+              </form>
+            )
+          )}
+          {history.length > 0 && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-xs text-muted-foreground">
+                Past check-ins
+              </summary>
+              <ul className="mt-2 space-y-1 text-xs">
+                {history.slice(0, 12).map((c) => (
+                  <li key={c.id}>
+                    Week of {c.weekStart}: {c.avgWeightKg ?? "?"} kg avg,{" "}
+                    {c.applied
+                      ? `${c.oldKcalTarget} → ${c.newKcalTarget} kcal`
+                      : `kept ${c.oldKcalTarget} kcal`}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </Card>
+      )}
       <Card className="lg:col-span-2">
         <CardTitle>Weight, last 90 days</CardTitle>
         <p className="mb-3 text-sm text-muted-foreground">

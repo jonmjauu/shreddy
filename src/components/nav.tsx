@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Apple,
+  CalendarDays,
   Dumbbell,
   Home,
   LineChart,
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 export const NAV_ITEMS = [
   { href: "/", label: "Today", icon: Home },
   { href: "/food", label: "Food", icon: Apple },
+  { href: "/plan", label: "Meal prep", icon: CalendarDays },
   { href: "/pantry", label: "Pantry", icon: Refrigerator },
   { href: "/training", label: "Training", icon: Dumbbell },
   { href: "/body", label: "Body", icon: Scale },
