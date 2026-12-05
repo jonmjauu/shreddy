@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/page-header";
@@ -97,6 +98,17 @@ async function BodyContent() {
           )}
         </Card>
       </div>
+      <Card className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <CardTitle>Progress photos</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Private photos next to your weight and waist, with before and after.
+          </p>
+        </div>
+        <Link href="/body/photos" className="text-sm font-medium text-brand">
+          Open photos
+        </Link>
+      </Card>
       <WaterCard waterMl={habit?.waterMl ?? 0} />
     </div>
   );

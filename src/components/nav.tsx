@@ -2,33 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Apple,
-  CalendarDays,
-  Dumbbell,
-  Home,
-  LineChart,
-  Refrigerator,
-  Scale,
-  Settings,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const NAV_ITEMS = [
-  { href: "/", label: "Today", icon: Home },
-  { href: "/food", label: "Food", icon: Apple },
-  { href: "/plan", label: "Meal prep", icon: CalendarDays },
-  { href: "/pantry", label: "Pantry", icon: Refrigerator },
-  { href: "/training", label: "Training", icon: Dumbbell },
-  { href: "/body", label: "Body", icon: Scale },
-  { href: "/progress", label: "Progress", icon: LineChart },
-] as const;
-
-const SETTINGS = {
-  href: "/settings",
-  label: "Settings",
-  icon: Settings,
-} as const;
+import { MORE, NAV_ITEMS, PHONE_TABS, SETTINGS } from "./nav-items";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -66,19 +41,25 @@ export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          className={cn(
-            "flex flex-1 flex-col items-center gap-1 py-2 text-xs",
-            isActive(pathname, href) ? "text-brand" : "text-muted-foreground",
-          )}
-        >
-          <Icon className="size-5" />
-          {label}
-        </Link>
-      ))}
+      {[...NAV_ITEMS.filter((i) => PHONE_TABS.includes(i.href)), MORE].map(
+        ({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className={cn(
+              "flex flex-1 flex-col items-center gap-1 py-2 text-xs",
+              isActive(pathname, href) ||
+                (href === "/more" &&
+                  !PHONE_TABS.some((t) => isActive(pathname, t)))
+                ? "text-brand"
+                : "text-muted-foreground",
+            )}
+          >
+            <Icon className="size-5" />
+            {label}
+          </Link>
+        ),
+      )}
     </nav>
   );
 }
