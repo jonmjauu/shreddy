@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Settings } from "lucide-react";
 import { BottomNav, SideNav } from "@/components/nav";
+import { SyncStatus } from "@/components/offline/sync-status";
 import { isPasswordProtected } from "@/lib/session";
 import { signOut } from "@/app/login/actions";
 
@@ -34,6 +35,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </div>
         </header>
+        <SyncStatus />
         <main className="flex-1 p-4 pb-24 md:p-8">{children}</main>
       </div>
       <Suspense>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getStore } from "@/lib/storage";
 import {
+  getActiveEnrollment,
   getActiveWorkout,
   getExerciseHistory,
   getExerciseMap,
@@ -12,6 +13,8 @@ import {
 } from "@/lib/data/training";
 import { newId, nowISO, num, requireSession, str } from "@/lib/server-action";
 import { detectPRs, type PR } from "@/lib/training/stats";
+import { todayISO } from "@/lib/dates";
+import { getProgram } from "@/lib/training/programs";
 
 export async function startWorkout(formData: FormData) {
   await requireSession();
@@ -147,6 +150,17 @@ export async function finishWorkout(formData: FormData) {
     endedAt: nowISO(),
     notes: str(formData, "notes") ?? w.notes,
   });
+  // A finished program session moves the program on to the next day.
+  const enrollment = await getActiveEnrollment();
+  const dayIndex = w.routineId
+    ? (enrollment?.routineIds.indexOf(w.routineId) ?? -1)
+    : -1;
+  if (enrollment && dayIndex >= 0 && (await getWorkoutSets(w.id)).length > 0)
+    await getStore().put("programEnrollments", {
+      ...enrollment,
+      nextDay: (dayIndex + 1) % enrollment.routineIds.length,
+      completedSessions: enrollment.completedSessions + 1,
+    });
   revalidatePath("/", "layout");
   redirect("/training");
 }
@@ -239,4 +253,73 @@ export async function saveAsRoutine(formData: FormData) {
   }
   await store.put("workouts", { ...w, routineId: routine.id });
   revalidatePath("/training", "layout");
+}
+
+/** Replaces an exercise that has no sets yet in this workout with another one. */
+export async function swapExercise(formData: FormData) {
+  await requireSession();
+  const w = await loadWorkout(str(formData, "workoutId"));
+  const from = str(formData, "fromId");
+  const to = str(formData, "toId");
+  if (!from || !to || !(await getExerciseMap()).has(to))
+    throw new Error("Unknown exercise");
+  const logged = (await getWorkoutSets(w.id)).some(
+    (s) => s.exerciseId === from,
+  );
+  if (logged) throw new Error("Sets are already logged for this exercise");
+  const ids = (w.exerciseIds ?? []).filter((id) => id !== to);
+  await getStore().put("workouts", {
+    ...w,
+    exerciseIds: ids.map((id) => (id === from ? to : id)),
+  });
+  revalidatePath(`/training/workout/${w.id}`);
+}
+
+/** Starts a built-in program: one routine per program day; any running program is stopped. */
+export async function enrollProgram(formData: FormData) {
+  await requireSession();
+  const program = getProgram(str(formData, "programId") ?? "");
+  if (!program) throw new Error("Unknown program");
+  const store = getStore();
+  const current = await getActiveEnrollment();
+  if (current)
+    await store.put("programEnrollments", { ...current, active: false });
+
+  const routineIds: string[] = [];
+  for (const day of program.days) {
+    const routine = await store.put("routines", {
+      id: newId(),
+      name: `${program.name}: ${day.name}`,
+      createdAt: nowISO(),
+    });
+    for (const [i, [slug, sets, reps]] of day.items.entries())
+      await store.put("routineExercises", {
+        id: newId(),
+        routineId: routine.id,
+        exerciseId: `lib:${slug}`,
+        position: i,
+        targetSets: sets,
+        targetReps: reps,
+      });
+    routineIds.push(routine.id);
+  }
+  await store.put("programEnrollments", {
+    id: newId(),
+    programId: program.id,
+    routineIds,
+    nextDay: 0,
+    completedSessions: 0,
+    active: true,
+    startedOn: todayISO(),
+    createdAt: nowISO(),
+  });
+  revalidatePath("/", "layout");
+}
+
+export async function stopProgram() {
+  await requireSession();
+  const current = await getActiveEnrollment();
+  if (current)
+    await getStore().put("programEnrollments", { ...current, active: false });
+  revalidatePath("/", "layout");
 }

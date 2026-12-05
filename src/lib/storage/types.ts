@@ -136,6 +136,10 @@ export type HabitLog = {
   waterMl: number | null;
   sleepH: number | null;
   steps: number | null;
+  /** 1 (awful) to 5 (great). */
+  mood: number | null;
+  /** Where the numbers came from: "manual", "apple-health", "google-fit", "garmin". */
+  source: string | null;
 };
 
 /** Something the user has at home, for meal ideas. */
@@ -147,6 +151,124 @@ export type PantryItem = {
   foodId: string | null;
   expiresOn: string | null;
   addedAt: string;
+};
+
+/** Enrollment in a built-in guided program (see src/lib/training/programs.ts). */
+export type ProgramEnrollment = {
+  id: string;
+  programId: string;
+  /** Routine created for each program day, in program order. */
+  routineIds: string[];
+  /** Index into routineIds of the next session to do. */
+  nextDay: number;
+  /** Program sessions finished so far (drives week number and deloads). */
+  completedSessions: number;
+  active: boolean;
+  startedOn: string;
+  createdAt: string;
+};
+
+export type Recipe = {
+  id: string;
+  name: string;
+  servings: number;
+  steps: string | null;
+  createdAt: string;
+};
+
+/** An ingredient of a recipe. Nutrition is for `grams` (the whole recipe amount). */
+export type RecipeItem = {
+  id: string;
+  recipeId: string;
+  foodId: string | null;
+  name: string;
+  grams: number;
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  position: number;
+};
+
+export type PlannedIngredient = { name: string; grams: number };
+
+/** One meal in the weekly meal prep plan. Nutrition is per planned portion. */
+export type MealPlanEntry = {
+  id: string;
+  planDay: string;
+  meal: Meal;
+  title: string;
+  recipeId: string | null;
+  ingredients: PlannedIngredient[];
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  createdAt: string;
+};
+
+export type ShoppingItem = {
+  id: string;
+  name: string;
+  grams: number | null;
+  checked: boolean;
+  /** "plan" when generated from the meal plan, "manual" otherwise. */
+  source: string;
+  createdAt: string;
+};
+
+/** Weekly check-in: weight trend against the goal rate, and the calorie change it led to. */
+export type CheckIn = {
+  id: string;
+  weekStart: string;
+  avgWeightKg: number | null;
+  prevAvgWeightKg: number | null;
+  avgKcal: number | null;
+  loggedDays: number;
+  oldKcalTarget: number | null;
+  newKcalTarget: number | null;
+  applied: boolean;
+  note: string | null;
+  createdAt: string;
+};
+
+/** One message in the AI coach chat. Every message is kept, so the coach remembers all chats. */
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+};
+
+/**
+ * The coach's long-term memory: a running summary of every chat older than the recent
+ * window, plus durable facts. One row per user (id "memory").
+ */
+export type CoachMemory = {
+  id: string;
+  summary: string;
+  /** createdAt of the newest message folded into the summary. */
+  summarizedThrough: string | null;
+  updatedAt: string;
+};
+
+/** A private progress photo, stored in the database as a data URL (resized in the browser). */
+export type ProgressPhoto = {
+  id: string;
+  takenOn: string;
+  pose: string | null;
+  dataUrl: string;
+  weightKg: number | null;
+  waistCm: number | null;
+  note: string | null;
+  createdAt: string;
+};
+
+/** An offline change already applied, so a retried sync never applies it twice. */
+export type SyncOp = {
+  id: string;
+  kind: string;
+  appliedAt: string;
 };
 
 export type Records = {
@@ -163,6 +285,16 @@ export type Records = {
   bodyMetrics: BodyMetric;
   habitLogs: HabitLog;
   pantryItems: PantryItem;
+  programEnrollments: ProgramEnrollment;
+  recipes: Recipe;
+  recipeItems: RecipeItem;
+  mealPlanEntries: MealPlanEntry;
+  shoppingItems: ShoppingItem;
+  checkIns: CheckIn;
+  chatMessages: ChatMessage;
+  coachMemory: CoachMemory;
+  progressPhotos: ProgressPhoto;
+  syncOps: SyncOp;
 };
 
 export type CollectionName = keyof Records;
@@ -181,6 +313,16 @@ export const COLLECTIONS = [
   "bodyMetrics",
   "habitLogs",
   "pantryItems",
+  "programEnrollments",
+  "recipes",
+  "recipeItems",
+  "mealPlanEntries",
+  "shoppingItems",
+  "checkIns",
+  "chatMessages",
+  "coachMemory",
+  "progressPhotos",
+  "syncOps",
 ] as const satisfies readonly CollectionName[];
 
 export function isCollectionName(value: string): value is CollectionName {

@@ -6,6 +6,7 @@ import {
   index,
   int,
   json,
+  longtext,
   mysqlTable,
   text,
   varchar,
@@ -18,6 +19,7 @@ function column(key: string, c: ColumnSpec) {
   const col: any = {
     str: () => varchar(name, { length: c.length ?? 255 }),
     text: () => text(name),
+    longtext: () => longtext(name),
     day: () => varchar(name, { length: 10 }),
     ts: () => varchar(name, { length: 32 }),
     num: () => double(name),
@@ -59,3 +61,13 @@ export const workoutSets = build("workoutSets");
 export const bodyMetrics = build("bodyMetrics");
 export const habitLogs = build("habitLogs");
 export const pantryItems = build("pantryItems");
+export const programEnrollments = build("programEnrollments");
+export const recipes = build("recipes");
+export const recipeItems = build("recipeItems");
+export const mealPlanEntries = build("mealPlanEntries");
+export const shoppingItems = build("shoppingItems");
+export const checkIns = build("checkIns");
+export const chatMessages = build("chatMessages");
+export const coachMemory = build("coachMemory");
+export const progressPhotos = build("progressPhotos");
+export const syncOps = build("syncOps");

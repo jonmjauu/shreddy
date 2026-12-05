@@ -6,6 +6,8 @@ import { MacroSummary } from "@/components/macro-summary";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { WaterCard } from "@/components/water-card";
+import { getDayInputs } from "@/lib/data/habits";
+import { dailyScore } from "@/lib/habits/score";
 import { IdeasPanel } from "@/components/ideas-panel";
 import { getExpiringSoon } from "@/lib/data/pantry";
 import { WeightForm } from "@/app/(app)/body/weight-form";
@@ -51,6 +53,8 @@ async function Today() {
       getRoutines(),
     ]);
   const expiring = await getExpiringSoon(today);
+  const dayInputs = await getDayInputs(today, 1);
+  const todayScore = dailyScore(dayInputs.get(today)!);
 
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {
@@ -245,6 +249,25 @@ async function Today() {
           </Link>
         </Card>
       )}
+
+      <Card>
+        <div className="flex items-baseline justify-between">
+          <CardTitle>Daily score</CardTitle>
+          <span className="text-2xl font-bold tabular-nums">
+            {todayScore.score}
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Still open:{" "}
+          {todayScore.parts
+            .filter((p) => p.points === 0)
+            .map((p) => p.label.toLowerCase())
+            .join(", ") || "nothing, great day!"}
+        </p>
+        <Link href="/habits" className="mt-2 inline-block text-sm text-brand">
+          Check in sleep, steps and mood
+        </Link>
+      </Card>
 
       <WaterCard waterMl={habit?.waterMl ?? 0} />
     </div>
