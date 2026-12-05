@@ -110,6 +110,14 @@ CREATE TABLE "shopping_items" (
 	CONSTRAINT "shopping_items_user_id_id_pk" PRIMARY KEY("user_id","id")
 );
 --> statement-breakpoint
+CREATE TABLE "sync_ops" (
+	"id" varchar(36) NOT NULL,
+	"user_id" varchar(64) NOT NULL,
+	"kind" varchar(16) NOT NULL,
+	"applied_at" varchar(32) NOT NULL,
+	CONSTRAINT "sync_ops_user_id_id_pk" PRIMARY KEY("user_id","id")
+);
+--> statement-breakpoint
 ALTER TABLE "habit_logs" ADD COLUMN "mood" integer;--> statement-breakpoint
 ALTER TABLE "habit_logs" ADD COLUMN "source" varchar(32);--> statement-breakpoint
 CREATE INDEX "chat_messages_created_at_idx" ON "chat_messages" USING btree ("user_id","created_at");--> statement-breakpoint

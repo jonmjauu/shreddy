@@ -97,8 +97,10 @@ async function Progress() {
       {checkIn && (
         <Card className="lg:col-span-2" data-testid="check-in">
           <CardTitle>Weekly check-in</CardTitle>
-          <p className="mt-1 text-sm">{checkIn.result.note}</p>
-          {checkIn.result.estimatedTdee && (
+          <p className="mt-1 text-sm">
+            {thisWeeksCheckIn?.note ?? checkIn.result.note}
+          </p>
+          {!thisWeeksCheckIn && checkIn.result.estimatedTdee && (
             <p className="mt-1 text-xs text-muted-foreground">
               Estimated real maintenance from your logs and weight:{" "}
               {checkIn.result.estimatedTdee} kcal a day.

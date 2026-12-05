@@ -115,5 +115,13 @@ CREATE TABLE `shopping_items` (
 	PRIMARY KEY(`user_id`, `id`)
 );
 --> statement-breakpoint
+CREATE TABLE `sync_ops` (
+	`id` text NOT NULL,
+	`user_id` text NOT NULL,
+	`kind` text NOT NULL,
+	`applied_at` text NOT NULL,
+	PRIMARY KEY(`user_id`, `id`)
+);
+--> statement-breakpoint
 ALTER TABLE `habit_logs` ADD `mood` integer;--> statement-breakpoint
 ALTER TABLE `habit_logs` ADD `source` text;

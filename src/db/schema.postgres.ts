@@ -69,3 +69,4 @@ export const checkIns = build("checkIns");
 export const chatMessages = build("chatMessages");
 export const coachMemory = build("coachMemory");
 export const progressPhotos = build("progressPhotos");
+export const syncOps = build("syncOps");

@@ -12,7 +12,9 @@ import { getStore } from "@/lib/storage";
 import { exportAll } from "@/lib/storage/transfer";
 
 export const backupDir = () =>
-  path.resolve(process.env.BACKUP_DIR || "./data/backups");
+  path.resolve(
+    /*turbopackIgnore: true*/ process.env.BACKUP_DIR || "./data/backups",
+  );
 const keep = () => Math.max(1, Number(process.env.BACKUP_KEEP) || 14);
 export const intervalHours = () => {
   const raw = process.env.BACKUP_INTERVAL_HOURS;

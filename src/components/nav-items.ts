@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Dumbbell,
   Home,
+  Zap,
   LineChart,
   Menu,
   MessageCircle,
@@ -15,6 +16,7 @@ import {
 
 export const NAV_ITEMS = [
   { href: "/", label: "Today", icon: Home },
+  { href: "/log", label: "Quick log", icon: Zap },
   { href: "/food", label: "Food", icon: Apple },
   { href: "/plan", label: "Meal prep", icon: CalendarDays },
   { href: "/pantry", label: "Pantry", icon: Refrigerator },

@@ -65,7 +65,10 @@ export function suggestNext(
       kind: "start",
       ...target,
       weightKg: null,
-      reason: "First time: pick a weight you could lift 2 more reps with.",
+      reason:
+        loadStep(ex) === 0
+          ? "First time: do what you can with good form."
+          : "First time: pick a weight you could lift 2 more reps with.",
     };
 
   const w = topWeight(last);

@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "3f5b467b-fbe8-430f-8a26-bbede3a3999b",
+  "id": "c7b6b93c-74dd-46d9-a414-636b77fc6fce",
   "prevId": "904a2b38-57ae-4515-be1f-853eca003318",
   "tables": {
     "body_metrics": {
@@ -1634,6 +1634,52 @@
       "compositePrimaryKeys": {
         "shopping_items_user_id_id_pk": {
           "name": "shopping_items_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "sync_ops": {
+      "name": "sync_ops",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "applied_at": {
+          "name": "applied_at",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "sync_ops_user_id_id_pk": {
+          "name": "sync_ops_user_id_id_pk",
           "columns": [
             "user_id",
             "id"

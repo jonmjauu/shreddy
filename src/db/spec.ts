@@ -295,6 +295,10 @@ export const SPEC: { [C in CollectionName]: TableSpec<C> } = {
     },
     indexes: [["takenOn"]],
   },
+  syncOps: {
+    table: "sync_ops",
+    columns: { kind: req("str", 16), appliedAt: req("ts") },
+  },
 };
 
 export const snake = (key: string) =>

@@ -264,6 +264,13 @@ export type ProgressPhoto = {
   createdAt: string;
 };
 
+/** An offline change already applied, so a retried sync never applies it twice. */
+export type SyncOp = {
+  id: string;
+  kind: string;
+  appliedAt: string;
+};
+
 export type Records = {
   profiles: Profile;
   goals: Goal;
@@ -287,6 +294,7 @@ export type Records = {
   chatMessages: ChatMessage;
   coachMemory: CoachMemory;
   progressPhotos: ProgressPhoto;
+  syncOps: SyncOp;
 };
 
 export type CollectionName = keyof Records;
@@ -314,6 +322,7 @@ export const COLLECTIONS = [
   "chatMessages",
   "coachMemory",
   "progressPhotos",
+  "syncOps",
 ] as const satisfies readonly CollectionName[];
 
 export function isCollectionName(value: string): value is CollectionName {

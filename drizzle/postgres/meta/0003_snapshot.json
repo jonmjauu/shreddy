@@ -1,5 +1,5 @@
 {
-  "id": "baa6e486-45af-44d6-bf66-61476636c9fd",
+  "id": "e1d0e65f-b673-4c56-9c6c-f4696a124c35",
   "prevId": "2b475ee6-7981-4963-906e-268c5655cb05",
   "version": "7",
   "dialect": "postgresql",
@@ -1695,6 +1695,51 @@
       "compositePrimaryKeys": {
         "shopping_items_user_id_id_pk": {
           "name": "shopping_items_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sync_ops": {
+      "name": "sync_ops",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applied_at": {
+          "name": "applied_at",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "sync_ops_user_id_id_pk": {
+          "name": "sync_ops_user_id_id_pk",
           "columns": [
             "user_id",
             "id"

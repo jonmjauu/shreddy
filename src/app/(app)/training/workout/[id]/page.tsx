@@ -81,6 +81,8 @@ async function Workout({
     [...recent].map(([e, sessions]) => [e, sessions[0] ?? []]),
   );
   const active = workout.endedAt === null;
+  // Swap candidates: anything not already in this workout.
+  const others = exercises.filter((e) => !ids.includes(e.id));
 
   // Targets come from the routine (or program day); otherwise from last time.
   const [routines, enrollment] = await Promise.all([
@@ -172,8 +174,8 @@ async function Workout({
         const swaps =
           active && ex && mine.length === 0
             ? {
-                equipment: swapOptions(ex, exercises, "equipment", 4),
-                injury: swapOptions(ex, exercises, "injury", 4),
+                equipment: swapOptions(ex, others, "equipment", 4),
+                injury: swapOptions(ex, others, "injury", 4),
               }
             : null;
         return (
