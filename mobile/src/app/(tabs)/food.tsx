@@ -66,7 +66,12 @@ export default function FoodScreen() {
     <Screen refreshing={logs.refreshing} onRefresh={logs.refresh}>
       <Heading
         title="Food"
-        right={<Button small title="Scan" onPress={() => router.push('/scan')} />}
+        right={
+          <Row>
+            <Button small variant="secondary" title="Dinner" onPress={() => router.push('/dinner')} />
+            <Button small title="Scan" onPress={() => router.push('/scan')} />
+          </Row>
+        }
       />
       <Field
         placeholder="Search foods, e.g. skyr or entrecôte"

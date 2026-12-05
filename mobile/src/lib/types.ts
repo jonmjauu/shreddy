@@ -164,3 +164,35 @@ export type OfflineOp =
     };
 
 export type DaySummary = { day: string; steps?: number; sleepH?: number; weightKg?: number };
+
+export type DinnerRole = 'main' | 'protein' | 'starch' | 'veg' | 'sauce';
+
+export type DinnerFood = {
+  name: string;
+  role: DinnerRole;
+  /** Per 100 g. */
+  per100: Macros;
+  portion: number;
+  reason: string | null;
+  inPantry: boolean;
+};
+
+export type DinnerPlan = {
+  parts: (DinnerFood & { grams: number; macros: Macros })[];
+  totals: Macros;
+  target: Macros;
+  diff: Macros;
+  notes: string[];
+};
+
+export type DinnerSuggestion = {
+  main: DinnerFood;
+  mainGrams: number | null;
+  options: DinnerFood[];
+  selected: string[];
+  plan: DinnerPlan;
+  target: Macros;
+  personal: boolean;
+  source: 'ai' | 'rules';
+  note: string | null;
+};

@@ -2,6 +2,9 @@ import type { Session } from './session';
 import type {
   ChatMessage,
   DaySummary,
+  DinnerFood,
+  DinnerPlan,
+  DinnerSuggestion,
   FoodHit,
   FoodLog,
   Food,
@@ -125,6 +128,21 @@ export function createClient(s: Session) {
         body: { text },
         timeoutMs: 90000,
       }),
+
+    suggestDinner: (text: string, reserveKcal: number, day: string) =>
+      call<DinnerSuggestion>('/dinner/suggest', {
+        body: { text, reserveKcal, day },
+        timeoutMs: 60000,
+      }),
+    planDinner: (input: {
+      main: DinnerFood;
+      mainGrams: number | null;
+      sides: DinnerFood[];
+      reserveKcal: number;
+      day: string;
+    }) => call<DinnerPlan & { personal: boolean }>('/dinner/plan', { body: input }),
+    logDinner: (parts: { food: DinnerFood; grams: number }[], day: string) =>
+      call<{ logs: FoodLog[] }>('/dinner/log', { body: { parts, day } }),
 
     sync: (ops: OfflineOp[]) =>
       call<{ done: string[]; rejected: string[] }>('/sync', { body: { ops } }),

@@ -95,7 +95,10 @@ export default function TodayScreen() {
         ) : (
           <T size={13} tone="muted">Set a goal on the website to see targets.</T>
         )}
-        <Button small variant="secondary" title="Log food" onPress={() => router.push('/food')} />
+        <Row>
+          <Button small variant="secondary" title="Log food" onPress={() => router.push('/food')} />
+          <Button small variant="secondary" title="Plan dinner" onPress={() => router.push('/dinner')} />
+        </Row>
       </Card>
 
       {data.activeWorkout ? (
