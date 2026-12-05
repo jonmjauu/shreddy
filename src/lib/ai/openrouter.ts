@@ -25,7 +25,7 @@ type ContentPart =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string } };
 export type ChatMessage = {
-  role: "system" | "user";
+  role: "system" | "user" | "assistant";
   content: string | ContentPart[];
 };
 
@@ -88,4 +88,48 @@ export async function completeJson<T>(
   } catch {
     throw new AiError("The AI answer wasn't valid JSON");
   }
+}
+
+/** Plain-text chat completion (used by the coach). Same privacy routing as completeJson. */
+export async function completeText(
+  opts: {
+    model: string;
+    messages: ChatMessage[];
+    maxTokens?: number;
+    timeoutMs?: number;
+  },
+  fetchImpl: typeof fetch = fetch,
+): Promise<string> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new AiError("AI is not set up: add OPENROUTER_API_KEY");
+  const res = await fetchImpl(
+    process.env.OPENROUTER_BASE_URL || OPENROUTER_URL,
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${key}`,
+        "content-type": "application/json",
+        "x-title": "Shreddy",
+      },
+      body: JSON.stringify({
+        model: opts.model,
+        messages: opts.messages,
+        provider: { data_collection: "deny", zdr: true },
+        max_tokens: opts.maxTokens ?? 1500,
+        temperature: 0.5,
+      }),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 60000),
+    },
+  );
+  const body = (await res.json().catch(() => null)) as {
+    choices?: { message?: { content?: string | null } }[];
+    error?: { message?: string };
+  } | null;
+  if (!res.ok || !body)
+    throw new AiError(
+      `OpenRouter error (${res.status}): ${body?.error?.message ?? "no response"}`,
+    );
+  const content = body.choices?.[0]?.message?.content?.trim();
+  if (!content) throw new AiError("The AI returned an empty answer");
+  return content;
 }
