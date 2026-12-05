@@ -154,3 +154,47 @@ export async function copyPreviousDay(formData: FormData) {
   }
   revalidatePath("/", "layout");
 }
+
+export type EstimatedItem = {
+  name: string;
+  grams: number;
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+};
+
+/** Logs items from a photo estimate (after the user reviewed them) as separate entries. */
+export async function logEstimatedItems(input: {
+  day: string;
+  meal: Meal;
+  items: EstimatedItem[];
+}) {
+  await requireSession();
+  if (!isDay(input.day) || !MEAL_IDS.includes(input.meal))
+    throw new Error("Invalid day or meal");
+  const store = getStore();
+  for (const i of input.items.slice(0, 20)) {
+    const vals = [i.grams, i.kcal, i.proteinG, i.carbsG, i.fatG];
+    if (
+      typeof i.name !== "string" ||
+      !i.name.trim() ||
+      vals.some((v) => typeof v !== "number" || v < 0 || v > 5000)
+    )
+      continue;
+    await store.put("foodLogs", {
+      id: newId(),
+      foodId: null,
+      loggedOn: input.day,
+      meal: input.meal,
+      grams: Math.round(i.grams),
+      foodName: `${i.name.trim().slice(0, 200)} (photo estimate)`,
+      kcal: Math.round(i.kcal),
+      proteinG: Math.round(i.proteinG),
+      carbsG: Math.round(i.carbsG),
+      fatG: Math.round(i.fatG),
+      createdAt: nowISO(),
+    });
+  }
+  revalidatePath("/", "layout");
+}

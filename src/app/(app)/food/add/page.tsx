@@ -14,6 +14,8 @@ import type { Meal } from "@/lib/storage/types";
 import { AddFoodRow } from "./add-food-row";
 import { BarcodeScanner } from "./barcode-scanner";
 import { CustomFoodForm } from "./custom-food-form";
+import { PhotoEstimate } from "./photo-estimate";
+import { isAiConfigured } from "@/lib/ai/openrouter";
 
 const SOURCE_LABEL = {
   off: "Open Food Facts",
@@ -96,6 +98,13 @@ async function AddFood({
           <RecentFoods p={p} />
         </Suspense>
       )}
+
+      <Card>
+        <CardTitle>Estimate from a photo</CardTitle>
+        <div className="mt-3">
+          <PhotoEstimate day={p.day} meal={p.meal} enabled={isAiConfigured()} />
+        </div>
+      </Card>
 
       <Card>
         <details>

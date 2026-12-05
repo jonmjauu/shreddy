@@ -6,6 +6,8 @@ import { MacroSummary } from "@/components/macro-summary";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { WaterCard } from "@/components/water-card";
+import { IdeasPanel } from "@/components/ideas-panel";
+import { getExpiringSoon } from "@/lib/data/pantry";
 import { WeightForm } from "@/app/(app)/body/weight-form";
 import { startWorkout } from "@/app/(app)/training/actions";
 import { getHabit, getWeights } from "@/lib/data/body";
@@ -48,6 +50,7 @@ async function Today() {
       getWorkouts(),
       getRoutines(),
     ]);
+  const expiring = await getExpiringSoon(today);
 
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {
@@ -211,6 +214,37 @@ async function Today() {
           )}
         </Card>
       </div>
+
+      {goal && (
+        <Card>
+          <CardTitle>Close today&apos;s gap</CardTitle>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {goal.kcalTarget - totals.kcal >= 0
+              ? `${goal.kcalTarget - totals.kcal} kcal and ${Math.max(0, goal.proteinG - totals.proteinG)} g protein left today.`
+              : `${totals.kcal - goal.kcalTarget} kcal over today; protein ${totals.proteinG} of ${goal.proteinG} g.`}
+          </p>
+          <div className="mt-3">
+            <IdeasPanel trigger={0} focus={null} mode="gap" auto={false} />
+          </div>
+        </Card>
+      )}
+
+      {expiring.length > 0 && (
+        <Card className="border-amber-500/50">
+          <CardTitle>Use soon</CardTitle>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {expiring
+              .map(
+                (i) =>
+                  `${i.name}${i.expiresOn && i.expiresOn < today ? " (expired)" : ""}`,
+              )
+              .join(", ")}
+          </p>
+          <Link href="/pantry" className="mt-2 inline-block text-sm text-brand">
+            Get meal ideas from your pantry
+          </Link>
+        </Card>
+      )}
 
       <WaterCard waterMl={habit?.waterMl ?? 0} />
     </div>

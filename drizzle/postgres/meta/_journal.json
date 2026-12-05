@@ -15,6 +15,13 @@
       "when": 1796469147017,
       "tag": "0001_rich_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796469643109,
+      "tag": "0002_dusty_dust",
+      "breakpoints": true
     }
   ]
 }

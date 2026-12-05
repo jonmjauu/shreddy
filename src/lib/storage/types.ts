@@ -138,6 +138,17 @@ export type HabitLog = {
   steps: number | null;
 };
 
+/** Something the user has at home, for meal ideas. */
+export type PantryItem = {
+  id: string;
+  name: string;
+  grams: number | null;
+  /** Linked food (for macros), when the item came from food search. */
+  foodId: string | null;
+  expiresOn: string | null;
+  addedAt: string;
+};
+
 export type Records = {
   profiles: Profile;
   goals: Goal;
@@ -151,6 +162,7 @@ export type Records = {
   workoutSets: WorkoutSet;
   bodyMetrics: BodyMetric;
   habitLogs: HabitLog;
+  pantryItems: PantryItem;
 };
 
 export type CollectionName = keyof Records;
@@ -168,6 +180,7 @@ export const COLLECTIONS = [
   "workoutSets",
   "bodyMetrics",
   "habitLogs",
+  "pantryItems",
 ] as const satisfies readonly CollectionName[];
 
 export function isCollectionName(value: string): value is CollectionName {

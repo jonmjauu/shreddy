@@ -20,7 +20,7 @@ export function WeightForm({
         <input type="hidden" name="day" value={today} />
       ) : (
         <div className="space-y-1.5">
-          <label htmlFor="day" className="text-sm font-medium">
+          <label htmlFor="day" className="block text-sm font-medium">
             Day
           </label>
           <Input
@@ -34,7 +34,7 @@ export function WeightForm({
         </div>
       )}
       <div className="space-y-1.5">
-        <label htmlFor="weightKg" className="text-sm font-medium">
+        <label htmlFor="weightKg" className="block text-sm font-medium">
           Weight (kg)
         </label>
         <Input
@@ -47,7 +47,7 @@ export function WeightForm({
       </div>
       {!compact && (
         <div className="space-y-1.5">
-          <label htmlFor="waistCm" className="text-sm font-medium">
+          <label htmlFor="waistCm" className="block text-sm font-medium">
             Waist (cm, optional)
           </label>
           <Input

@@ -174,6 +174,17 @@ export const SPEC: { [C in CollectionName]: TableSpec<C> } = {
     },
     indexes: [["loggedOn"]],
   },
+  pantryItems: {
+    table: "pantry_items",
+    columns: {
+      name: req("str", 255),
+      grams: opt("num"),
+      foodId: opt("str", 36),
+      expiresOn: opt("day"),
+      addedAt: req("ts"),
+    },
+    indexes: [["expiresOn"]],
+  },
 };
 
 export const snake = (key: string) =>

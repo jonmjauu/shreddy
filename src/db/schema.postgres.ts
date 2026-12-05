@@ -58,3 +58,4 @@ export const workouts = build("workouts");
 export const workoutSets = build("workoutSets");
 export const bodyMetrics = build("bodyMetrics");
 export const habitLogs = build("habitLogs");
+export const pantryItems = build("pantryItems");
