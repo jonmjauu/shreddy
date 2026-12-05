@@ -8,20 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import {
-  getActiveEnrollment,
-  getExercises,
-  getRecentSessions,
-  getRoutines,
-  getWorkoutSets,
-} from "@/lib/data/training";
-import { getProgram, programPosition } from "@/lib/training/programs";
-import {
-  suggestNext,
-  swapOptions,
-  type Suggestion,
-} from "@/lib/training/progression";
-import { getStore } from "@/lib/storage";
+import { getWorkoutView } from "@/lib/services/training";
+import { swapOptions } from "@/lib/training/progression";
 import { MUSCLE_ORDER } from "@/lib/training/library";
 import { volumeKg } from "@/lib/training/stats";
 import type { WorkoutSet } from "@/lib/storage/types";
@@ -58,68 +46,21 @@ async function Workout({
 }) {
   await connection();
   const { id } = await params;
-  const workout = await getStore().get("workouts", id);
-  if (!workout) notFound();
-
-  const [sets, exercises] = await Promise.all([
-    getWorkoutSets(id),
-    getExercises(),
-  ]);
-  const exMap = new Map(exercises.map((e) => [e.id, e]));
-  const ids = [
-    ...new Set([
-      ...(workout.exerciseIds ?? []),
-      ...sets.map((s) => s.exerciseId),
-    ]),
-  ];
-  const recent = new Map(
-    await Promise.all(
-      ids.map(async (e) => [e, await getRecentSessions(e, id)] as const),
-    ),
-  );
-  const lastSessions = new Map(
-    [...recent].map(([e, sessions]) => [e, sessions[0] ?? []]),
-  );
+  const view = await getWorkoutView(id);
+  if (!view) notFound();
+  const {
+    workout,
+    sets,
+    exercises,
+    exMap,
+    ids,
+    lastSessions,
+    others,
+    program,
+    position,
+    suggestions,
+  } = view;
   const active = workout.endedAt === null;
-  // Swap candidates: anything not already in this workout.
-  const others = exercises.filter((e) => !ids.includes(e.id));
-
-  // Targets come from the routine (or program day); otherwise from last time.
-  const [routines, enrollment] = await Promise.all([
-    getRoutines(),
-    getActiveEnrollment(),
-  ]);
-  const routine = routines.find((r) => r.id === workout.routineId);
-  const program =
-    enrollment && workout.routineId
-      ? enrollment.routineIds.includes(workout.routineId)
-        ? getProgram(enrollment.programId)
-        : undefined
-      : undefined;
-  const position =
-    program && enrollment
-      ? programPosition(program, enrollment.completedSessions)
-      : null;
-  const suggestions = new Map<string, Suggestion>(
-    ids.map((e) => {
-      const item = routine?.items.find((i) => i.exerciseId === e);
-      const last = lastSessions.get(e) ?? [];
-      const target = {
-        sets: item?.targetSets ?? (last.length || 3),
-        reps: item?.targetReps ?? last[0]?.reps ?? 10,
-      };
-      const ex = exMap.get(e);
-      return [
-        e,
-        suggestNext(
-          (recent.get(e) ?? []).map((sets) => ({ sets })),
-          target,
-          ex ?? { primaryMuscle: "", equipment: null },
-          position?.deloadWeek ?? false,
-        ),
-      ];
-    }),
-  );
   const started = new Date(workout.startedAt);
 
   return (

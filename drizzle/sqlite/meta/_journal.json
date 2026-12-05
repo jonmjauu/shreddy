@@ -29,6 +29,13 @@
       "when": 1796472482917,
       "tag": "0003_swift_reavers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796475045483,
+      "tag": "0004_spicy_dakota_north",
+      "breakpoints": true
     }
   ]
 }

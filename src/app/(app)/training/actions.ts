@@ -5,44 +5,23 @@ import { revalidatePath } from "next/cache";
 import { getStore } from "@/lib/storage";
 import {
   getActiveEnrollment,
-  getActiveWorkout,
-  getExerciseHistory,
   getExerciseMap,
-  getRoutines,
   getWorkoutSets,
 } from "@/lib/data/training";
 import { newId, nowISO, num, requireSession, str } from "@/lib/server-action";
-import { detectPRs, type PR } from "@/lib/training/stats";
+import type { PR } from "@/lib/training/stats";
+import * as svc from "@/lib/services/training";
 import { todayISO } from "@/lib/dates";
 import { getProgram } from "@/lib/training/programs";
 
 export async function startWorkout(formData: FormData) {
   await requireSession();
-  const active = await getActiveWorkout();
-  if (active) redirect(`/training/workout/${active.id}`);
-
-  const routineId = str(formData, "routineId");
-  const routine = routineId
-    ? (await getRoutines()).find((r) => r.id === routineId)
-    : undefined;
-  const workout = await getStore().put("workouts", {
-    id: newId(),
-    routineId: routine?.id ?? null,
-    exerciseIds: routine ? routine.items.map((i) => i.exerciseId) : [],
-    startedAt: nowISO(),
-    endedAt: null,
-    notes: null,
-  });
+  const workout = await svc.startWorkout(str(formData, "routineId"));
   revalidatePath("/", "layout");
   redirect(`/training/workout/${workout.id}`);
 }
 
-async function loadWorkout(id: string | null) {
-  if (!id) throw new Error("Missing workout");
-  const w = await getStore().get("workouts", id);
-  if (!w) throw new Error("Workout not found");
-  return w;
-}
+const loadWorkout = svc.loadWorkout;
 
 export async function addExercise(formData: FormData) {
   await requireSession();
@@ -97,38 +76,24 @@ export async function logSet(
 ): Promise<LogSetState> {
   await requireSession();
   try {
-    const w = await loadWorkout(str(formData, "workoutId"));
+    const workoutId = str(formData, "workoutId");
     const exerciseId = str(formData, "exerciseId");
-    if (!exerciseId) return { error: "Missing exercise" };
+    if (!workoutId || !exerciseId) return { error: "Missing exercise" };
     const reps = num(formData, "reps", { min: 1, max: 500 });
     if (!reps) return { error: "Enter reps" };
-    const weightKg = num(formData, "weightKg", { min: 0, max: 1000 });
-    const rpe = num(formData, "rpe", { min: 1, max: 10 });
-    const isWarmup = formData.get("isWarmup") === "on";
-
-    const existing = (await getWorkoutSets(w.id)).filter(
-      (s) => s.exerciseId === exerciseId,
-    );
-    const history = await getExerciseHistory(exerciseId);
-    const set = await getStore().put("workoutSets", {
-      id: newId(),
-      workoutId: w.id,
+    const res = await svc.logSet({
+      workoutId,
       exerciseId,
-      setNo: existing.length + 1,
       reps,
-      weightKg: weightKg || null,
-      rpe,
-      isWarmup,
+      weightKg: num(formData, "weightKg", { min: 0, max: 1000 }),
+      rpe: num(formData, "rpe", { min: 1, max: 10 }),
+      isWarmup: formData.get("isWarmup") === "on",
     });
-    revalidatePath(`/training/workout/${w.id}`);
-    // Compound lifts get longer rest by default.
-    const heavy = ["squat", "deadlift", "bench", "press", "row"].some((k) =>
-      exerciseId.includes(k),
-    );
+    revalidatePath(`/training/workout/${workoutId}`);
     return {
-      prs: detectPRs(history, set),
+      prs: res.prs,
       loggedAt: Date.now(),
-      restSeconds: isWarmup ? 60 : heavy ? 150 : 90,
+      restSeconds: res.restSeconds,
     };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Could not save" };
@@ -144,23 +109,10 @@ export async function deleteSet(formData: FormData) {
 
 export async function finishWorkout(formData: FormData) {
   await requireSession();
-  const w = await loadWorkout(str(formData, "workoutId"));
-  await getStore().put("workouts", {
-    ...w,
-    endedAt: nowISO(),
-    notes: str(formData, "notes") ?? w.notes,
-  });
-  // A finished program session moves the program on to the next day.
-  const enrollment = await getActiveEnrollment();
-  const dayIndex = w.routineId
-    ? (enrollment?.routineIds.indexOf(w.routineId) ?? -1)
-    : -1;
-  if (enrollment && dayIndex >= 0 && (await getWorkoutSets(w.id)).length > 0)
-    await getStore().put("programEnrollments", {
-      ...enrollment,
-      nextDay: (dayIndex + 1) % enrollment.routineIds.length,
-      completedSessions: enrollment.completedSessions + 1,
-    });
+  await svc.finishWorkout(
+    str(formData, "workoutId") ?? "",
+    str(formData, "notes"),
+  );
   revalidatePath("/", "layout");
   redirect("/training");
 }
@@ -258,21 +210,13 @@ export async function saveAsRoutine(formData: FormData) {
 /** Replaces an exercise that has no sets yet in this workout with another one. */
 export async function swapExercise(formData: FormData) {
   await requireSession();
-  const w = await loadWorkout(str(formData, "workoutId"));
-  const from = str(formData, "fromId");
-  const to = str(formData, "toId");
-  if (!from || !to || !(await getExerciseMap()).has(to))
-    throw new Error("Unknown exercise");
-  const logged = (await getWorkoutSets(w.id)).some(
-    (s) => s.exerciseId === from,
+  const workoutId = str(formData, "workoutId") ?? "";
+  await svc.swapExercise(
+    workoutId,
+    str(formData, "fromId") ?? "",
+    str(formData, "toId") ?? "",
   );
-  if (logged) throw new Error("Sets are already logged for this exercise");
-  const ids = (w.exerciseIds ?? []).filter((id) => id !== to);
-  await getStore().put("workouts", {
-    ...w,
-    exerciseIds: ids.map((id) => (id === from ? to : id)),
-  });
-  revalidatePath(`/training/workout/${w.id}`);
+  revalidatePath(`/training/workout/${workoutId}`);
 }
 
 /** Starts a built-in program: one routine per program day; any running program is stopped. */
