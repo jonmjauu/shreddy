@@ -1,6 +1,6 @@
 {
-  "id": "88810cf4-9e1d-401c-a3b5-400e2ccc2439",
-  "prevId": "c4a27c5c-9159-422a-914a-3f0b52cd9694",
+  "id": "4abf8a21-25c7-4b01-ac12-7555347c10ac",
+  "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -10,45 +10,44 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "measured_on": {
           "name": "measured_on",
-          "type": "date",
+          "type": "varchar(10)",
           "primaryKey": false,
           "notNull": true
         },
         "weight_kg": {
           "name": "weight_kg",
-          "type": "numeric(5, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
         "body_fat_pct": {
           "name": "body_fat_pct",
-          "type": "numeric(4, 1)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
         "waist_cm": {
           "name": "waist_cm",
-          "type": "numeric(5, 1)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         }
       },
       "indexes": {
-        "body_metrics_user_day_idx": {
-          "name": "body_metrics_user_day_idx",
+        "body_metrics_measured_on_idx": {
+          "name": "body_metrics_measured_on_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -63,14 +62,22 @@
               "nulls": "last"
             }
           ],
-          "isUnique": true,
-          "with": {},
+          "isUnique": false,
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "body_metrics_user_id_id_pk": {
+          "name": "body_metrics_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -82,33 +89,37 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
         },
         "name": {
           "name": "name",
-          "type": "text",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
         },
         "primary_muscle": {
           "name": "primary_muscle",
-          "type": "text",
+          "type": "varchar(32)",
           "primaryKey": false,
           "notNull": true
         },
         "secondary_muscles": {
           "name": "secondary_muscles",
-          "type": "text[]",
+          "type": "jsonb",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
+          "notNull": true
         },
         "equipment": {
           "name": "equipment",
-          "type": "text",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": false
         },
@@ -118,30 +129,24 @@
           "primaryKey": false,
           "notNull": false
         },
-        "is_custom": {
-          "name": "is_custom",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         }
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "exercises_user_id_id_pk": {
+          "name": "exercises_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -153,83 +158,80 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "food_id": {
           "name": "food_id",
-          "type": "uuid",
+          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": false
         },
         "logged_on": {
           "name": "logged_on",
-          "type": "date",
+          "type": "varchar(10)",
           "primaryKey": false,
           "notNull": true
         },
         "meal": {
           "name": "meal",
-          "type": "meal",
-          "typeSchema": "public",
+          "type": "varchar(16)",
           "primaryKey": false,
           "notNull": true
         },
         "grams": {
           "name": "grams",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "food_name": {
           "name": "food_name",
-          "type": "text",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
         },
         "kcal": {
           "name": "kcal",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "protein_g": {
           "name": "protein_g",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "carbs_g": {
           "name": "carbs_g",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "fat_g": {
           "name": "fat_g",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         }
       },
       "indexes": {
-        "food_logs_user_day_idx": {
-          "name": "food_logs_user_day_idx",
+        "food_logs_logged_on_idx": {
+          "name": "food_logs_logged_on_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -245,27 +247,21 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
-      "foreignKeys": {
-        "food_logs_food_id_foods_id_fk": {
-          "name": "food_logs_food_id_foods_id_fk",
-          "tableFrom": "food_logs",
-          "columnsFrom": [
-            "food_id"
-          ],
-          "tableTo": "foods",
-          "columnsTo": [
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "food_logs_user_id_id_pk": {
+          "name": "food_logs_user_id_id_pk",
+          "columns": [
+            "user_id",
             "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          ]
         }
       },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -277,47 +273,68 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
         },
         "food_id": {
           "name": "food_id",
-          "type": "uuid",
+          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": true
         },
         "label": {
           "name": "label",
-          "type": "text",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "grams": {
           "name": "grams",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         }
       },
-      "indexes": {},
-      "foreignKeys": {
-        "food_servings_food_id_foods_id_fk": {
-          "name": "food_servings_food_id_foods_id_fk",
-          "tableFrom": "food_servings",
-          "columnsFrom": [
-            "food_id"
+      "indexes": {
+        "food_servings_food_id_idx": {
+          "name": "food_servings_food_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "food_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "tableTo": "foods",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
-      "compositePrimaryKeys": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "food_servings_user_id_id_pk": {
+          "name": "food_servings_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -329,111 +346,93 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
         },
         "source": {
           "name": "source",
-          "type": "food_source",
-          "typeSchema": "public",
+          "type": "varchar(16)",
           "primaryKey": false,
           "notNull": true
         },
         "external_id": {
           "name": "external_id",
-          "type": "text",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": false
         },
         "name": {
           "name": "name",
-          "type": "text",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
         },
         "brand": {
           "name": "brand",
-          "type": "text",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": false
         },
         "barcode": {
           "name": "barcode",
-          "type": "text",
+          "type": "varchar(32)",
           "primaryKey": false,
           "notNull": false
         },
         "kcal": {
           "name": "kcal",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "protein_g": {
           "name": "protein_g",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "carbs_g": {
           "name": "carbs_g",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "fat_g": {
           "name": "fat_g",
-          "type": "numeric(8, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": true
         },
         "fiber_g": {
           "name": "fiber_g",
-          "type": "numeric(8, 2)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         }
       },
       "indexes": {
-        "foods_source_external_idx": {
-          "name": "foods_source_external_idx",
+        "foods_barcode_idx": {
+          "name": "foods_barcode_idx",
           "columns": [
             {
-              "expression": "source",
+              "expression": "user_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             },
-            {
-              "expression": "external_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "with": {},
-          "method": "btree",
-          "concurrently": false
-        },
-        "foods_barcode_idx": {
-          "name": "foods_barcode_idx",
-          "columns": [
             {
               "expression": "barcode",
               "isExpression": false,
@@ -442,13 +441,21 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "foods_user_id_id_pk": {
+          "name": "foods_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -460,33 +467,31 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "type": {
           "name": "type",
-          "type": "goal_type",
-          "typeSchema": "public",
+          "type": "varchar(16)",
           "primaryKey": false,
           "notNull": true
         },
         "target_weight_kg": {
           "name": "target_weight_kg",
-          "type": "numeric(5, 1)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
         "rate_kg_per_week": {
           "name": "rate_kg_per_week",
-          "type": "numeric(3, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
@@ -516,22 +521,20 @@
         },
         "starts_on": {
           "name": "starts_on",
-          "type": "date",
+          "type": "varchar(10)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         }
       },
       "indexes": {
-        "goals_user_starts_idx": {
-          "name": "goals_user_starts_idx",
+        "goals_starts_on_idx": {
+          "name": "goals_starts_on_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -547,13 +550,21 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "goals_user_id_id_pk": {
+          "name": "goals_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -565,20 +576,19 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "logged_on": {
           "name": "logged_on",
-          "type": "date",
+          "type": "varchar(10)",
           "primaryKey": false,
           "notNull": true
         },
@@ -590,7 +600,7 @@
         },
         "sleep_h": {
           "name": "sleep_h",
-          "type": "numeric(3, 1)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
@@ -602,8 +612,8 @@
         }
       },
       "indexes": {
-        "habit_logs_user_day_idx": {
-          "name": "habit_logs_user_day_idx",
+        "habit_logs_logged_on_idx": {
+          "name": "habit_logs_logged_on_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -618,14 +628,22 @@
               "nulls": "last"
             }
           ],
-          "isUnique": true,
-          "with": {},
+          "isUnique": false,
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "habit_logs_user_id_id_pk": {
+          "name": "habit_logs_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -635,64 +653,72 @@
       "name": "profiles",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
-          "primaryKey": true,
+          "type": "varchar(64)",
+          "primaryKey": false,
           "notNull": true
         },
         "display_name": {
           "name": "display_name",
-          "type": "text",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": false
         },
         "sex": {
           "name": "sex",
-          "type": "sex",
-          "typeSchema": "public",
+          "type": "varchar(16)",
           "primaryKey": false,
           "notNull": false
         },
         "birth_date": {
           "name": "birth_date",
-          "type": "date",
+          "type": "varchar(10)",
           "primaryKey": false,
           "notNull": false
         },
         "height_cm": {
           "name": "height_cm",
-          "type": "numeric(5, 1)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
         "activity_level": {
           "name": "activity_level",
-          "type": "activity_level",
-          "typeSchema": "public",
+          "type": "varchar(16)",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'moderate'"
+          "notNull": false
         },
         "unit_pref": {
           "name": "unit_pref",
-          "type": "unit_pref",
-          "typeSchema": "public",
+          "type": "varchar(16)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'metric'"
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         }
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "profiles_user_id_id_pk": {
+          "name": "profiles_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -704,72 +730,80 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
         },
         "routine_id": {
           "name": "routine_id",
-          "type": "uuid",
+          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": true
         },
         "exercise_id": {
           "name": "exercise_id",
-          "type": "uuid",
+          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": true
         },
         "position": {
           "name": "position",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
         "target_sets": {
           "name": "target_sets",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
         "target_reps": {
           "name": "target_reps",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         }
       },
-      "indexes": {},
-      "foreignKeys": {
-        "routine_exercises_routine_id_routines_id_fk": {
-          "name": "routine_exercises_routine_id_routines_id_fk",
-          "tableFrom": "routine_exercises",
-          "columnsFrom": [
-            "routine_id"
+      "indexes": {
+        "routine_exercises_routine_id_idx": {
+          "name": "routine_exercises_routine_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "routine_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "tableTo": "routines",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
-        },
-        "routine_exercises_exercise_id_exercises_id_fk": {
-          "name": "routine_exercises_exercise_id_exercises_id_fk",
-          "tableFrom": "routine_exercises",
-          "columnsFrom": [
-            "exercise_id"
-          ],
-          "tableTo": "exercises",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
-      "compositePrimaryKeys": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "routine_exercises_user_id_id_pk": {
+          "name": "routine_exercises_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -781,34 +815,40 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "name": {
           "name": "name",
-          "type": "text",
+          "type": "varchar(120)",
           "primaryKey": false,
           "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         }
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "routines_user_id_id_pk": {
+          "name": "routines_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -820,44 +860,49 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
         },
         "workout_id": {
           "name": "workout_id",
-          "type": "uuid",
+          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": true
         },
         "exercise_id": {
           "name": "exercise_id",
-          "type": "uuid",
+          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": true
         },
         "set_no": {
           "name": "set_no",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
         "reps": {
           "name": "reps",
-          "type": "smallint",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
         "weight_kg": {
           "name": "weight_kg",
-          "type": "numeric(6, 2)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
         "rpe": {
           "name": "rpe",
-          "type": "numeric(3, 1)",
+          "type": "double precision",
           "primaryKey": false,
           "notNull": false
         },
@@ -865,14 +910,19 @@
           "name": "is_warmup",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": true,
-          "default": false
+          "notNull": true
         }
       },
       "indexes": {
-        "workout_sets_workout_idx": {
-          "name": "workout_sets_workout_idx",
+        "workout_sets_workout_id_idx": {
+          "name": "workout_sets_workout_id_idx",
           "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
             {
               "expression": "workout_id",
               "isExpression": false,
@@ -881,40 +931,42 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
-        }
-      },
-      "foreignKeys": {
-        "workout_sets_workout_id_workouts_id_fk": {
-          "name": "workout_sets_workout_id_workouts_id_fk",
-          "tableFrom": "workout_sets",
-          "columnsFrom": [
-            "workout_id"
-          ],
-          "tableTo": "workouts",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "with": {}
         },
-        "workout_sets_exercise_id_exercises_id_fk": {
-          "name": "workout_sets_exercise_id_exercises_id_fk",
-          "tableFrom": "workout_sets",
-          "columnsFrom": [
-            "exercise_id"
+        "workout_sets_exercise_id_idx": {
+          "name": "workout_sets_exercise_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exercise_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
-          "tableTo": "exercises",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
-      "compositePrimaryKeys": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "workout_sets_user_id_id_pk": {
+          "name": "workout_sets_user_id_id_pk",
+          "columns": [
+            "user_id",
+            "id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -926,33 +978,31 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "type": "varchar(36)",
+          "primaryKey": false,
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "routine_id": {
           "name": "routine_id",
-          "type": "uuid",
+          "type": "varchar(36)",
           "primaryKey": false,
           "notNull": false
         },
         "started_at": {
           "name": "started_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         },
         "ended_at": {
           "name": "ended_at",
-          "type": "timestamp with time zone",
+          "type": "varchar(32)",
           "primaryKey": false,
           "notNull": false
         },
@@ -964,8 +1014,8 @@
         }
       },
       "indexes": {
-        "workouts_user_started_idx": {
-          "name": "workouts_user_started_idx",
+        "workouts_started_at_idx": {
+          "name": "workouts_started_at_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -981,95 +1031,33 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
-      "foreignKeys": {
-        "workouts_routine_id_routines_id_fk": {
-          "name": "workouts_routine_id_routines_id_fk",
-          "tableFrom": "workouts",
-          "columnsFrom": [
-            "routine_id"
-          ],
-          "tableTo": "routines",
-          "columnsTo": [
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "workouts_user_id_id_pk": {
+          "name": "workouts_user_id_id_pk",
+          "columns": [
+            "user_id",
             "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          ]
         }
       },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     }
   },
-  "enums": {
-    "public.activity_level": {
-      "name": "activity_level",
-      "schema": "public",
-      "values": [
-        "sedentary",
-        "light",
-        "moderate",
-        "active",
-        "very_active"
-      ]
-    },
-    "public.food_source": {
-      "name": "food_source",
-      "schema": "public",
-      "values": [
-        "off",
-        "usda",
-        "custom"
-      ]
-    },
-    "public.goal_type": {
-      "name": "goal_type",
-      "schema": "public",
-      "values": [
-        "lose",
-        "maintain",
-        "gain"
-      ]
-    },
-    "public.meal": {
-      "name": "meal",
-      "schema": "public",
-      "values": [
-        "breakfast",
-        "lunch",
-        "dinner",
-        "snack"
-      ]
-    },
-    "public.sex": {
-      "name": "sex",
-      "schema": "public",
-      "values": [
-        "male",
-        "female"
-      ]
-    },
-    "public.unit_pref": {
-      "name": "unit_pref",
-      "schema": "public",
-      "values": [
-        "metric",
-        "imperial"
-      ]
-    }
-  },
+  "enums": {},
   "schemas": {},
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},
