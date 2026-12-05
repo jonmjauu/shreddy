@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "node scripts/db.mjs generate",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/db.mjs migrate",
-    "db:studio": "node --env-file-if-exists=.env.local scripts/db.mjs studio"
+    "db:studio": "node --env-file-if-exists=.env.local scripts/db.mjs studio",
+    "backup": "node --env-file-if-exists=.env.local scripts/backup.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

@@ -4,6 +4,10 @@ import { PageHeader } from "@/components/page-header";
 import { ImportForm } from "@/components/import-form";
 import { Card, CardTitle } from "@/components/ui/card";
 import { parseDatabaseUrl } from "@/lib/storage/connect";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { backupDir, intervalHours, listBackups } from "@/lib/backup";
+import { backupNow } from "./actions";
 
 const LABELS = {
   sqlite: "SQLite (local file)",
@@ -38,6 +42,23 @@ export default function SettingsPage() {
             <ImportForm />
           </div>
         </Card>
+        <Suspense fallback={<Card className="h-32" />}>
+          <BackupsCard />
+        </Suspense>
+        <Card className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <CardTitle>Import from devices</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Steps, sleep and weight from Apple Health, Google Fit or Garmin.
+            </p>
+          </div>
+          <Link
+            href="/settings/devices"
+            className="text-sm font-medium text-brand"
+          >
+            Import
+          </Link>
+        </Card>
       </div>
     </>
   );
@@ -57,6 +78,42 @@ async function StorageCard() {
       <p className="mt-2 text-sm text-muted-foreground">
         Change it with the <code>DATABASE_URL</code> setting. See the README.
       </p>
+    </Card>
+  );
+}
+
+async function BackupsCard() {
+  await connection();
+  const [backups, hours] = [await listBackups(), intervalHours()];
+  return (
+    <Card>
+      <CardTitle>Scheduled backups</CardTitle>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {hours === 0
+          ? "Automatic backups are off (BACKUP_INTERVAL_HOURS=0)."
+          : `A full backup is saved every ${hours} hours`}{" "}
+        to <code className="text-xs">{backupDir()}</code>. Restore one with
+        Import above.
+      </p>
+      <form action={backupNow} className="mt-3">
+        <Button type="submit" variant="outline">
+          Back up now
+        </Button>
+      </form>
+      {backups.length > 0 && (
+        <ul className="mt-3 divide-y divide-border text-sm">
+          {backups.slice(0, 10).map((b) => (
+            <li key={b.name} className="flex justify-between py-2">
+              <a href={`/api/backups/${b.name}`} className="text-brand">
+                {new Date(b.createdAt).toLocaleString("en-GB")}
+              </a>
+              <span className="tabular-nums text-muted-foreground">
+                {(b.bytes / 1024).toFixed(0)} KB
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   );
 }
