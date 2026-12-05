@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/coming-soon";
+import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { getLatestWeightKg } from "@/lib/data/body";
 import { getActiveGoal, getProfile } from "@/lib/data/profile";

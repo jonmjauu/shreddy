@@ -104,6 +104,8 @@ export type RoutineExercise = {
 export type Workout = {
   id: string;
   routineId: string | null;
+  /** Exercises planned for this session, in order (sets may not be logged yet). */
+  exerciseIds: string[] | null;
   startedAt: string;
   endedAt: string | null;
   notes: string | null;

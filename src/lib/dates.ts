@@ -38,3 +38,10 @@ export function formatDay(day: string): string {
 
 export const isDay = (s: unknown): s is string =>
   typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+/** Monday of the ISO week containing `day`. */
+export function weekStart(day: string): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
+  return addDays(day, -dow);
+}

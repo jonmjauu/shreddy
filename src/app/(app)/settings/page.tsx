@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/coming-soon";
+import { PageHeader } from "@/components/page-header";
 import { ImportForm } from "@/components/import-form";
 import { Card, CardTitle } from "@/components/ui/card";
 import { parseDatabaseUrl } from "@/lib/storage/connect";

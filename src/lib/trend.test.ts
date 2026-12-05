@@ -30,3 +30,20 @@ describe("dates", () => {
     expect(ageOn("1990-12-05", "2026-12-05")).toBe(36);
   });
 });
+
+import { weeklyAverages } from "./trend";
+import { weekStart } from "./dates";
+
+describe("weeklyAverages", () => {
+  it("groups by Monday-start week with change", () => {
+    const pts = [
+      { day: "2026-11-30", value: 80 }, // Mon
+      { day: "2026-12-06", value: 79 }, // Sun, same week
+      { day: "2026-12-07", value: 78.5 }, // next Mon
+    ];
+    expect(weeklyAverages(pts, weekStart)).toEqual([
+      { week: "2026-11-30", avg: 79.5, count: 2, change: null },
+      { week: "2026-12-07", avg: 78.5, count: 1, change: -1 },
+    ]);
+  });
+});

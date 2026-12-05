@@ -4,6 +4,15 @@ Healthy food choices, training programs and progress tracking in one place: log 
 
 Plan: [Shreddy: Implementation Plan](https://claude.ai/artifact/LziHCJg78Sshg6vbdCt7ft)
 
+## Features
+
+- **Today:** calories and macros left, quick-add per meal, training, weight trend, water.
+- **Food:** search Open Food Facts and USDA, barcode lookup (camera scan where supported), custom foods, recent foods, copy previous day.
+- **Training:** 38-exercise library plus your own, routines, workout logging with last-time hints, rest timer, PR alerts.
+- **Body:** daily weigh-ins with a 7-day average, waist, water.
+- **Progress:** weight chart, weekly weight trend, weekly calories, protein and training volume.
+- **Goal:** calorie and macro targets from Mifflin-St Jeor and your goal rate.
+
 ## Stack
 
 Next.js (App Router) + TypeScript · Tailwind CSS · Drizzle ORM · Vitest.
@@ -32,6 +41,13 @@ Copy `.env.example` to `.env.local` and set `DATABASE_URL`:
 For Supabase, use the transaction pooler connection string from Project settings > Database.
 
 **Moving between databases:** Settings > Export data downloads everything as JSON; Import on the new install loads it.
+
+## Other settings
+
+| Variable | What it does |
+| --- | --- |
+| `APP_TIMEZONE` | IANA time zone that decides what "today" is, e.g. `Europe/Oslo` (default: server time zone) |
+| `USDA_API_KEY` | Free [USDA key](https://fdc.nal.usda.gov/api-key-signup) for more food searches (`DEMO_KEY` otherwise) |
 
 ## Password protection
 
