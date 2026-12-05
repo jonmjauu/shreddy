@@ -9,7 +9,7 @@
 import type { CollectionName, Records } from "@/lib/storage/types";
 
 export type ColumnKind =
-  "str" | "text" | "day" | "ts" | "num" | "int" | "bool" | "json";
+  "str" | "text" | "longtext" | "day" | "ts" | "num" | "int" | "bool" | "json";
 export type ColumnSpec = {
   kind: ColumnKind;
   required?: boolean;
@@ -171,6 +171,8 @@ export const SPEC: { [C in CollectionName]: TableSpec<C> } = {
       waterMl: opt("int"),
       sleepH: opt("num"),
       steps: opt("int"),
+      mood: opt("int"),
+      source: opt("str", 32),
     },
     indexes: [["loggedOn"]],
   },
@@ -184,6 +186,114 @@ export const SPEC: { [C in CollectionName]: TableSpec<C> } = {
       addedAt: req("ts"),
     },
     indexes: [["expiresOn"]],
+  },
+  programEnrollments: {
+    table: "program_enrollments",
+    columns: {
+      programId: req("str", 64),
+      routineIds: req("json"),
+      nextDay: req("int"),
+      completedSessions: req("int"),
+      active: req("bool"),
+      startedOn: req("day"),
+      createdAt: req("ts"),
+    },
+  },
+  recipes: {
+    table: "recipes",
+    columns: {
+      name: req("str", 255),
+      servings: req("num"),
+      steps: opt("text"),
+      createdAt: req("ts"),
+    },
+  },
+  recipeItems: {
+    table: "recipe_items",
+    columns: {
+      recipeId: req("str", 36),
+      foodId: opt("str", 36),
+      name: req("str", 255),
+      grams: req("num"),
+      kcal: req("num"),
+      proteinG: req("num"),
+      carbsG: req("num"),
+      fatG: req("num"),
+      position: req("int"),
+    },
+    indexes: [["recipeId"]],
+  },
+  mealPlanEntries: {
+    table: "meal_plan_entries",
+    columns: {
+      planDay: req("day"),
+      meal: req("str", 16),
+      title: req("str", 255),
+      recipeId: opt("str", 36),
+      ingredients: req("json"),
+      kcal: req("num"),
+      proteinG: req("num"),
+      carbsG: req("num"),
+      fatG: req("num"),
+      createdAt: req("ts"),
+    },
+    indexes: [["planDay"]],
+  },
+  shoppingItems: {
+    table: "shopping_items",
+    columns: {
+      name: req("str", 255),
+      grams: opt("num"),
+      checked: req("bool"),
+      source: req("str", 16),
+      createdAt: req("ts"),
+    },
+  },
+  checkIns: {
+    table: "check_ins",
+    columns: {
+      weekStart: req("day"),
+      avgWeightKg: opt("num"),
+      prevAvgWeightKg: opt("num"),
+      avgKcal: opt("num"),
+      loggedDays: req("int"),
+      oldKcalTarget: opt("int"),
+      newKcalTarget: opt("int"),
+      applied: req("bool"),
+      note: opt("text"),
+      createdAt: req("ts"),
+    },
+    indexes: [["weekStart"]],
+  },
+  chatMessages: {
+    table: "chat_messages",
+    columns: {
+      role: req("str", 16),
+      content: req("longtext"),
+      createdAt: req("ts"),
+    },
+    indexes: [["createdAt"]],
+  },
+  coachMemory: {
+    table: "coach_memory",
+    columns: {
+      summary: req("longtext"),
+      summarizedThrough: opt("ts"),
+      updatedAt: req("ts"),
+    },
+  },
+  progressPhotos: {
+    table: "progress_photos",
+    columns: {
+      takenOn: req("day"),
+      pose: opt("str", 32),
+      dataUrl: req("longtext"),
+      weightKg: opt("num"),
+      waistCm: opt("num"),
+      note: opt("text"),
+      createdAt: req("ts"),
+    },
+    indexes: [["takenOn"]],
   },
 };
 

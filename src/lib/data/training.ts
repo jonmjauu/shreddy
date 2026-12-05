@@ -2,6 +2,7 @@ import "server-only";
 import { getStore } from "@/lib/storage";
 import type {
   Exercise,
+  ProgramEnrollment,
   Routine,
   RoutineExercise,
   Workout,
@@ -39,6 +40,35 @@ export async function getExerciseHistory(
   exerciseId: string,
 ): Promise<WorkoutSet[]> {
   return getStore().list("workoutSets", { exerciseId });
+}
+
+/**
+ * Working sets of the last `n` earlier workouts that included this exercise, newest first.
+ * Feeds the progression rules.
+ */
+export async function getRecentSessions(
+  exerciseId: string,
+  excludeWorkoutId: string,
+  n = 3,
+): Promise<WorkoutSet[][]> {
+  const sets = (await getExerciseHistory(exerciseId)).filter(
+    (s) => s.workoutId !== excludeWorkoutId && !s.isWarmup,
+  );
+  if (sets.length === 0) return [];
+  const workouts = await getWorkouts();
+  const order = new Map(workouts.map((w, i) => [w.id, i]));
+  return [...new Set(sets.map((s) => s.workoutId))]
+    .sort((a, b) => (order.get(a) ?? 1e9) - (order.get(b) ?? 1e9))
+    .slice(0, n)
+    .map((wid) =>
+      sets.filter((s) => s.workoutId === wid).sort((a, b) => a.setNo - b.setNo),
+    );
+}
+
+export async function getActiveEnrollment(): Promise<ProgramEnrollment | null> {
+  return (
+    (await getStore().list("programEnrollments", { active: true }))[0] ?? null
+  );
 }
 
 /** Working sets from the most recent earlier workout that included this exercise ("last time"). */

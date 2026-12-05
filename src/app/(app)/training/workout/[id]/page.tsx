@@ -9,10 +9,18 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
+  getActiveEnrollment,
   getExercises,
-  getLastSession,
+  getRecentSessions,
+  getRoutines,
   getWorkoutSets,
 } from "@/lib/data/training";
+import { getProgram, programPosition } from "@/lib/training/programs";
+import {
+  suggestNext,
+  swapOptions,
+  type Suggestion,
+} from "@/lib/training/progression";
 import { getStore } from "@/lib/storage";
 import { MUSCLE_ORDER } from "@/lib/training/library";
 import { volumeKg } from "@/lib/training/stats";
@@ -24,6 +32,7 @@ import {
   discardWorkout,
   finishWorkout,
   saveAsRoutine,
+  swapExercise,
 } from "../../actions";
 import { LogSetForm } from "./log-set-form";
 
@@ -63,12 +72,52 @@ async function Workout({
       ...sets.map((s) => s.exerciseId),
     ]),
   ];
-  const lastSessions = new Map(
+  const recent = new Map(
     await Promise.all(
-      ids.map(async (e) => [e, await getLastSession(e, id)] as const),
+      ids.map(async (e) => [e, await getRecentSessions(e, id)] as const),
     ),
   );
+  const lastSessions = new Map(
+    [...recent].map(([e, sessions]) => [e, sessions[0] ?? []]),
+  );
   const active = workout.endedAt === null;
+
+  // Targets come from the routine (or program day); otherwise from last time.
+  const [routines, enrollment] = await Promise.all([
+    getRoutines(),
+    getActiveEnrollment(),
+  ]);
+  const routine = routines.find((r) => r.id === workout.routineId);
+  const program =
+    enrollment && workout.routineId
+      ? enrollment.routineIds.includes(workout.routineId)
+        ? getProgram(enrollment.programId)
+        : undefined
+      : undefined;
+  const position =
+    program && enrollment
+      ? programPosition(program, enrollment.completedSessions)
+      : null;
+  const suggestions = new Map<string, Suggestion>(
+    ids.map((e) => {
+      const item = routine?.items.find((i) => i.exerciseId === e);
+      const last = lastSessions.get(e) ?? [];
+      const target = {
+        sets: item?.targetSets ?? (last.length || 3),
+        reps: item?.targetReps ?? last[0]?.reps ?? 10,
+      };
+      const ex = exMap.get(e);
+      return [
+        e,
+        suggestNext(
+          (recent.get(e) ?? []).map((sets) => ({ sets })),
+          target,
+          ex ?? { primaryMuscle: "", equipment: null },
+          position?.deloadWeek ?? false,
+        ),
+      ];
+    }),
+  );
   const started = new Date(workout.startedAt);
 
   return (
@@ -96,6 +145,16 @@ async function Workout({
           })}{" "}
           · {volumeKg(sets).toLocaleString()} kg volume
         </p>
+        {program && position && (
+          <p className="mt-1 text-sm">
+            {program.name} · week {position.week} of {position.totalWeeks}
+            {position.deloadWeek && (
+              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">
+                Deload week
+              </span>
+            )}
+          </p>
+        )}
       </div>
 
       {ids.length === 0 && (
@@ -109,6 +168,14 @@ async function Workout({
         const mine = sets.filter((s) => s.exerciseId === exerciseId);
         const last = lastSessions.get(exerciseId) ?? [];
         const prev = mine.at(-1) ?? last[0];
+        const next = suggestions.get(exerciseId);
+        const swaps =
+          active && ex && mine.length === 0
+            ? {
+                equipment: swapOptions(ex, exercises, "equipment", 4),
+                injury: swapOptions(ex, exercises, "injury", 4),
+              }
+            : null;
         return (
           <Card key={exerciseId}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -119,6 +186,75 @@ async function Workout({
                 </span>
               )}
             </div>
+            {active && next && (
+              <p className="mt-1 text-xs" data-testid="suggestion">
+                <span
+                  className={
+                    next.kind === "increase"
+                      ? "font-medium text-brand"
+                      : next.kind.startsWith("deload")
+                        ? "font-medium text-amber-700"
+                        : "font-medium"
+                  }
+                >
+                  Today: {next.sets} ×{" "}
+                  {next.weightKg ? `${next.weightKg} kg × ` : ""}
+                  {next.reps}
+                </span>{" "}
+                <span className="text-muted-foreground">{next.reason}</span>
+              </p>
+            )}
+            {swaps &&
+              (swaps.equipment.length > 0 || swaps.injury.length > 0) && (
+                <details className="mt-2 text-sm">
+                  <summary className="cursor-pointer text-xs text-muted-foreground">
+                    Swap exercise (busy equipment or injury)
+                  </summary>
+                  <div className="mt-2 space-y-2">
+                    {(
+                      [
+                        ["Equipment busy", swaps.equipment],
+                        ["Easier on an injury", swaps.injury],
+                      ] as const
+                    ).map(([label, opts]) =>
+                      opts.length === 0 ? null : (
+                        <div key={label}>
+                          <p className="text-xs text-muted-foreground">
+                            {label}
+                          </p>
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {opts.map((o) => (
+                              <form key={o.id} action={swapExercise}>
+                                <input
+                                  type="hidden"
+                                  name="workoutId"
+                                  value={id}
+                                />
+                                <input
+                                  type="hidden"
+                                  name="fromId"
+                                  value={exerciseId}
+                                />
+                                <input type="hidden" name="toId" value={o.id} />
+                                <button
+                                  type="submit"
+                                  className="rounded-full border border-border px-2.5 py-1 text-xs hover:bg-muted"
+                                >
+                                  {o.name}
+                                  <span className="text-muted-foreground">
+                                    {" "}
+                                    · {o.equipment}
+                                  </span>
+                                </button>
+                              </form>
+                            ))}
+                          </div>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </details>
+              )}
             {mine.length > 0 && (
               <ol className="mt-3 space-y-1 text-sm">
                 {mine.map((s) => (
@@ -157,10 +293,17 @@ async function Workout({
                 <LogSetForm
                   workoutId={id}
                   exerciseId={exerciseId}
-                  defaults={{
-                    reps: prev ? String(prev.reps) : "",
-                    weightKg: prev?.weightKg ? String(prev.weightKg) : "",
-                  }}
+                  defaults={
+                    mine.length === 0 && next && next.kind !== "start"
+                      ? {
+                          reps: String(next.reps),
+                          weightKg: next.weightKg ? String(next.weightKg) : "",
+                        }
+                      : {
+                          reps: prev ? String(prev.reps) : "",
+                          weightKg: prev?.weightKg ? String(prev.weightKg) : "",
+                        }
+                  }
                 />
               </div>
             )}

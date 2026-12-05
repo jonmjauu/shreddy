@@ -56,6 +56,8 @@ export async function addWater(formData: FormData) {
     waterMl: Math.max(0, (existing?.waterMl ?? 0) + ml),
     sleepH: existing?.sleepH ?? null,
     steps: existing?.steps ?? null,
+    mood: existing?.mood ?? null,
+    source: existing?.source ?? "manual",
   });
   revalidatePath("/", "layout");
 }

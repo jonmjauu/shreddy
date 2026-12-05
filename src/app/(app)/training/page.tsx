@@ -6,13 +6,20 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import {
+  getActiveEnrollment,
   getExerciseMap,
   getRoutines,
   getWorkoutSets,
   getWorkouts,
 } from "@/lib/data/training";
 import { volumeKg } from "@/lib/training/stats";
-import { deleteRoutine, startWorkout } from "./actions";
+import { PROGRAMS, getProgram, programPosition } from "@/lib/training/programs";
+import {
+  deleteRoutine,
+  enrollProgram,
+  startWorkout,
+  stopProgram,
+} from "./actions";
 
 export default function TrainingPage() {
   return (
@@ -35,11 +42,24 @@ function minutes(from: string, to: string | null) {
 
 async function Training() {
   await connection();
-  const [workouts, routines, exMap] = await Promise.all([
+  const [workouts, allRoutines, exMap, enrollment] = await Promise.all([
     getWorkouts(),
     getRoutines(),
     getExerciseMap(),
+    getActiveEnrollment(),
   ]);
+  const program = enrollment ? getProgram(enrollment.programId) : undefined;
+  const position =
+    program && enrollment
+      ? programPosition(program, enrollment.completedSessions)
+      : null;
+  const programRoutineIds = new Set(enrollment?.routineIds ?? []);
+  const routines = allRoutines.filter((r) => !programRoutineIds.has(r.id));
+  const nextRoutine = enrollment
+    ? allRoutines.find(
+        (r) => r.id === enrollment.routineIds[enrollment.nextDay],
+      )
+    : undefined;
   const active = workouts.find((w) => w.endedAt === null);
   const history = await Promise.all(
     workouts
@@ -47,7 +67,7 @@ async function Training() {
       .slice(0, 10)
       .map(async (w) => ({ w, sets: await getWorkoutSets(w.id) })),
   );
-  const routineName = new Map(routines.map((r) => [r.id, r.name]));
+  const routineName = new Map(allRoutines.map((r) => [r.id, r.name]));
 
   return (
     <div className="space-y-4">
@@ -80,6 +100,92 @@ async function Training() {
           </Button>
         </form>
       )}
+
+      <Card>
+        <CardTitle>Program</CardTitle>
+        {program && position && enrollment ? (
+          <div className="mt-2 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-medium">{program.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {position.finished
+                    ? "Program complete. Start it again or pick another."
+                    : `Week ${position.week} of ${position.totalWeeks} · ${enrollment.completedSessions} sessions done`}
+                  {position.deloadWeek && !position.finished && (
+                    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">
+                      Deload week
+                    </span>
+                  )}
+                </p>
+              </div>
+              {nextRoutine && !active && (
+                <form action={startWorkout}>
+                  <input
+                    type="hidden"
+                    name="routineId"
+                    value={nextRoutine.id}
+                  />
+                  <Button type="submit">
+                    <Play className="size-4" /> Start{" "}
+                    {nextRoutine.name.split(": ").at(-1)}
+                  </Button>
+                </form>
+              )}
+            </div>
+            {nextRoutine && (
+              <p className="text-xs text-muted-foreground">
+                Next:{" "}
+                {nextRoutine.items
+                  .map(
+                    (i) =>
+                      `${exMap.get(i.exerciseId)?.name ?? "?"} ${i.targetSets}×${i.targetReps}`,
+                  )
+                  .join(" · ")}
+              </p>
+            )}
+            <form action={stopProgram}>
+              <button
+                type="submit"
+                className="text-xs text-muted-foreground hover:text-red-600"
+              >
+                Stop program
+              </button>
+            </form>
+          </div>
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Pick a guided program. Weights go up automatically when you hit
+              your reps, with deload weeks built in.
+            </p>
+            <ul className="mt-2 divide-y divide-border">
+              {PROGRAMS.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex flex-wrap items-center gap-3 py-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">
+                      {p.name}{" "}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {p.level} · {p.daysPerWeek} days/week · {p.weeks} weeks
+                      </span>
+                    </p>
+                    <p className="text-xs text-muted-foreground">{p.summary}</p>
+                  </div>
+                  <form action={enrollProgram}>
+                    <input type="hidden" name="programId" value={p.id} />
+                    <Button type="submit" variant="outline">
+                      Start program
+                    </Button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
 
       <Card>
         <div className="flex items-center justify-between">
