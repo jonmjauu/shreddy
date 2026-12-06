@@ -8,7 +8,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
       <Card className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold">
+        <h1 className="font-display text-4xl leading-none font-extrabold">
           Shreddy<span className="text-brand">.</span>
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -47,7 +47,7 @@ async function ErrorNote({
   const { error } = await searchParams;
   if (!error) return null;
   return (
-    <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-600">
+    <p className="mt-4 rounded-md bg-red-500/10 p-3 text-sm text-red-600">
       Wrong password.
     </p>
   );

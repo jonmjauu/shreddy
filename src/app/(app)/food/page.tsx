@@ -47,7 +47,7 @@ async function FoodDay({
         <Link
           href={`/food?day=${addDays(day, -1)}`}
           aria-label="Previous day"
-          className="rounded-lg p-2 hover:bg-muted"
+          className="rounded-md p-2 hover:bg-muted"
         >
           <ChevronLeft className="size-5" />
         </Link>
@@ -58,7 +58,7 @@ async function FoodDay({
           <Link
             href={`/food?day=${addDays(day, 1)}`}
             aria-label="Next day"
-            className="rounded-lg p-2 hover:bg-muted"
+            className="rounded-md p-2 hover:bg-muted"
           >
             <ChevronRight className="size-5" />
           </Link>

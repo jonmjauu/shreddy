@@ -43,7 +43,7 @@ export function RestTimer({
   return (
     <div
       role="timer"
-      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${done ? "bg-brand/15 text-brand" : "bg-muted"}`}
+      className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm ${done ? "bg-brand/15 text-brand" : "bg-muted"}`}
     >
       <span className="font-medium">
         {done ? "Rest done, next set!" : `Rest ${mm}:${ss}`}

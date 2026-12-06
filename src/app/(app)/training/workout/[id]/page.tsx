@@ -72,7 +72,7 @@ async function Workout({
         <ArrowLeft className="size-4" /> Training
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">
+        <h1 className="font-display text-4xl leading-none font-extrabold">
           {active ? "Workout in progress" : "Workout"}
         </h1>
         <p className="text-sm text-muted-foreground">

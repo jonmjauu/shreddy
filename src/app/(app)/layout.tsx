@@ -19,7 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </Suspense>
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b border-border px-4 md:justify-end md:px-8">
-          <Link href="/" className="text-lg font-bold md:hidden">
+          <Link href="/" className="font-display text-2xl font-black md:hidden">
             Shreddy<span className="text-brand">.</span>
           </Link>
           <div className="flex items-center gap-4">
