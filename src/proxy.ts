@@ -7,7 +7,12 @@ import {
 
 /** When APP_PASSWORD is set, everything except /login needs a valid session cookie. */
 export async function proxy(request: NextRequest) {
-  if (!isPasswordProtected() || request.nextUrl.pathname.startsWith("/login"))
+  if (
+    !isPasswordProtected() ||
+    request.nextUrl.pathname.startsWith("/login") ||
+    // The app API checks device tokens (or the cookie) itself.
+    request.nextUrl.pathname.startsWith("/api/v1/")
+  )
     return NextResponse.next();
   if (await isValidSession(request.cookies.get(SESSION_COOKIE)?.value))
     return NextResponse.next();

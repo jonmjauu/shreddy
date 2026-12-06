@@ -271,6 +271,15 @@ export type SyncOp = {
   appliedAt: string;
 };
 
+/** An access token for the mobile app (or another API client). Only a hash is stored. */
+export type DeviceToken = {
+  id: string;
+  name: string;
+  tokenHash: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+};
+
 export type Records = {
   profiles: Profile;
   goals: Goal;
@@ -295,6 +304,7 @@ export type Records = {
   coachMemory: CoachMemory;
   progressPhotos: ProgressPhoto;
   syncOps: SyncOp;
+  deviceTokens: DeviceToken;
 };
 
 export type CollectionName = keyof Records;
@@ -323,6 +333,7 @@ export const COLLECTIONS = [
   "coachMemory",
   "progressPhotos",
   "syncOps",
+  "deviceTokens",
 ] as const satisfies readonly CollectionName[];
 
 export function isCollectionName(value: string): value is CollectionName {

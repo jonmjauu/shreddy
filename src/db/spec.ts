@@ -299,6 +299,16 @@ export const SPEC: { [C in CollectionName]: TableSpec<C> } = {
     table: "sync_ops",
     columns: { kind: req("str", 16), appliedAt: req("ts") },
   },
+  deviceTokens: {
+    table: "device_tokens",
+    columns: {
+      name: req("str", 120),
+      tokenHash: req("str", 64),
+      createdAt: req("ts"),
+      lastUsedAt: opt("ts"),
+    },
+    indexes: [["tokenHash"]],
+  },
 };
 
 export const snake = (key: string) =>

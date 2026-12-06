@@ -7,7 +7,8 @@ import { parseDatabaseUrl } from "@/lib/storage/connect";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { backupDir, intervalHours, listBackups } from "@/lib/backup";
-import { backupNow } from "./actions";
+import { backupNow, revokeDeviceToken } from "./actions";
+import { getStore } from "@/lib/storage";
 
 const LABELS = {
   sqlite: "SQLite (local file)",
@@ -44,6 +45,9 @@ export default function SettingsPage() {
         </Card>
         <Suspense fallback={<Card className="h-32" />}>
           <BackupsCard />
+        </Suspense>
+        <Suspense fallback={<Card className="h-24" />}>
+          <DevicesCard />
         </Suspense>
         <Card className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -110,6 +114,50 @@ async function BackupsCard() {
               <span className="tabular-nums text-muted-foreground">
                 {(b.bytes / 1024).toFixed(0)} KB
               </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+async function DevicesCard() {
+  await connection();
+  const tokens = (await getStore().list("deviceTokens")).sort((a, b) =>
+    a.createdAt < b.createdAt ? 1 : -1,
+  );
+  return (
+    <Card>
+      <CardTitle>Connected apps</CardTitle>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Phones signed in to this server with the Shreddy app. Remove one to sign
+        it out.
+      </p>
+      {tokens.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">None yet.</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-border text-sm">
+          {tokens.map((t) => (
+            <li key={t.id} className="flex items-center justify-between py-2">
+              <span>
+                {t.name}
+                <span className="ml-2 text-xs text-muted-foreground">
+                  added {new Date(t.createdAt).toLocaleDateString("en-GB")}
+                  {t.lastUsedAt
+                    ? ` · last used ${new Date(t.lastUsedAt).toLocaleDateString("en-GB")}`
+                    : ""}
+                </span>
+              </span>
+              <form action={revokeDeviceToken}>
+                <input type="hidden" name="id" value={t.id} />
+                <button
+                  type="submit"
+                  className="text-xs text-muted-foreground hover:text-red-600"
+                >
+                  Remove
+                </button>
+              </form>
             </li>
           ))}
         </ul>

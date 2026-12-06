@@ -6,7 +6,7 @@ import { getStore } from "@/lib/storage";
 import { upsertFood } from "@/lib/data/food";
 import { addDays, isDay, todayISO } from "@/lib/dates";
 import type { FoodResult } from "@/lib/food/sources";
-import { portion } from "@/lib/nutrition/totals";
+import { addFoodLog, validateFoodResult } from "@/lib/services/food";
 import {
   newId,
   nowISO,
@@ -15,7 +15,7 @@ import {
   requireSession,
   str,
 } from "@/lib/server-action";
-import type { Food, Meal } from "@/lib/storage/types";
+import type { Meal } from "@/lib/storage/types";
 
 const MEAL_IDS = [
   "breakfast",
@@ -32,30 +32,10 @@ function dayFrom(formData: FormData) {
 
 function parseResult(raw: string | null): FoodResult {
   if (!raw) throw new Error("Missing food");
-  const r = JSON.parse(raw) as FoodResult;
-  const nums = [r.kcal, r.proteinG, r.carbsG, r.fatG];
-  if (
-    !["off", "usda"].includes(r.source) ||
-    typeof r.name !== "string" ||
-    nums.some((n) => typeof n !== "number" || n < 0 || n > 1000)
-  ) {
-    throw new Error("Invalid food data");
-  }
-  return r;
+  return validateFoodResult(JSON.parse(raw));
 }
 
-async function addLog(food: Food, day: string, meal: Meal, grams: number) {
-  await getStore().put("foodLogs", {
-    id: newId(),
-    foodId: food.id,
-    loggedOn: day,
-    meal,
-    grams,
-    foodName: food.brand ? `${food.name} (${food.brand})` : food.name,
-    ...portion(food, grams),
-    createdAt: nowISO(),
-  });
-}
+const addLog = addFoodLog;
 
 /** Logs a food: either one saved locally (foodId) or a search result from an external database (food JSON). */
 export async function logFood(formData: FormData) {

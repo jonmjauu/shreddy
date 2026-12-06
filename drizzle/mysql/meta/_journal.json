@@ -29,6 +29,13 @@
       "when": 1796472484283,
       "tag": "0003_white_lockjaw",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796475046830,
+      "tag": "0004_lucky_outlaw_kid",
+      "breakpoints": true
     }
   ]
 }
