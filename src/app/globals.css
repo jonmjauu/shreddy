@@ -1,24 +1,37 @@
 @import "tailwindcss";
 
+/*
+ * Shreddy palette: gym chalk and bar steel for the base, competition
+ * plate colours for meaning. Plates always mean the same thing:
+ * red = protein, yellow = carbs, blue = fat, green = act / on track.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: #ffffff;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --border: #e4e4e7;
-  --brand: #16a34a;
+  --background: #eceeea; /* chalk */
+  --foreground: #1b2026; /* iron */
+  --card: #f8f9f6;
+  --muted: #dfe2dd;
+  --muted-foreground: #5c656e; /* steel */
+  --border: #cfd3cd;
+  --brand: #1b7a48; /* 10 kg plate */
+  --protein: #c62a2f; /* 25 kg plate */
+  --carbs: #e3a908; /* 15 kg plate */
+  --fat: #2456a6; /* 20 kg plate */
+  --bar: #8a939b; /* bar sleeve */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --card: #111113;
-    --muted: #1c1c1f;
-    --muted-foreground: #a1a1aa;
-    --border: #27272a;
-    --brand: #22c55e;
+    --background: #15191e;
+    --foreground: #e4e7e2;
+    --card: #1d2228;
+    --muted: #272d34;
+    --muted-foreground: #949da6;
+    --border: #2f363e;
+    --brand: #2a9460;
+    --protein: #e0484d;
+    --carbs: #efbb2a;
+    --fat: #4f82d6;
+    --bar: #6b747d;
   }
 }
 
@@ -30,12 +43,39 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-brand: var(--brand);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-protein: var(--protein);
+  --color-carbs: var(--carbs);
+  --color-fat: var(--fat);
+  --color-bar: var(--bar);
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-shoulders);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Loading the bar: plates slide on once, when the page opens. */
+@keyframes load-plate {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+.plate {
+  animation: load-plate 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate {
+    animation: none;
+  }
 }

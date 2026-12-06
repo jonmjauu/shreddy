@@ -78,110 +78,135 @@ async function Today() {
   const lastSets = lastDone ? await getWorkoutSets(lastDone.id) : [];
   const routineName = new Map(routines.map((r) => [r.id, r.name]));
 
+  const dateLabel = new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  const openParts = todayScore.parts.filter((p) => p.points === 0);
+
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">
+    <div className="mx-auto max-w-5xl space-y-4">
+      <section aria-labelledby="today-heading" className="pb-6">
+        <h1 id="today-heading" className="text-base font-semibold">
           {greeting(hour)}
           {profile?.displayName ? `, ${profile.displayName}` : ""}
+          <span className="font-normal text-muted-foreground">
+            . {dateLabel}
+          </span>
         </h1>
-        <p className="text-sm text-muted-foreground">
-          {new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            timeZone: "UTC",
-          })}
-        </p>
-      </div>
 
-      {!goal && (
-        <Card className="border-brand">
-          <CardTitle>Set your goal to get started</CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Two minutes: your stats and goal become daily calorie and macro
-            targets.
-          </p>
-          <Link
-            href="/onboarding"
-            className="mt-3 inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white"
-          >
-            Set goal
-          </Link>
-        </Card>
-      )}
+        {goal ? (
+          <div className="mt-6">
+            <MacroSummary totals={totals} goal={goal} />
+          </div>
+        ) : (
+          <div className="mt-6 max-w-xl">
+            <p className="font-display text-5xl leading-none font-extrabold sm:text-6xl">
+              Set your goal to load the bar
+            </p>
+            <p className="mt-3 text-muted-foreground">
+              Two minutes: your stats and goal become daily calorie and macro
+              targets.
+            </p>
+            <Link
+              href="/onboarding"
+              className="mt-5 inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white"
+            >
+              Set goal
+            </Link>
+            <div className="mt-6">
+              <MacroSummary totals={totals} goal={goal} />
+            </div>
+          </div>
+        )}
 
-      <Card>
-        <div className="mb-4 flex items-center justify-between">
-          <CardTitle>Food today</CardTitle>
-          <Link href="/food" className="text-sm text-brand">
-            Open log
-          </Link>
-        </div>
-        <MacroSummary totals={totals} goal={goal} />
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           {MEALS.map((m) => (
             <Link
               key={m.id}
               href={`/food/add?meal=${m.id}`}
-              className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium hover:border-foreground/40"
             >
               <Plus className="size-3.5" /> {m.label}
             </Link>
           ))}
+          <Link
+            href="/food"
+            className="ml-auto text-sm font-medium text-brand underline-offset-4 hover:underline"
+          >
+            Open food log
+          </Link>
         </div>
-      </Card>
+      </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
         <Card>
           <div className="flex items-center gap-2">
             <Dumbbell className="size-4 text-muted-foreground" />
             <CardTitle>Training</CardTitle>
           </div>
           {active ? (
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="text-sm">Workout in progress</p>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <p>Workout in progress</p>
               <Link
                 href={`/training/workout/${active.id}`}
-                className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white"
+                className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white"
               >
-                Continue
+                Continue workout
               </Link>
             </div>
           ) : (
             <>
               {lastDone && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Last:{" "}
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Last session{" "}
                   {new Date(lastDone.startedAt).toLocaleDateString("en-GB", {
                     weekday: "short",
                     day: "numeric",
                     month: "short",
                   })}
                   {lastDone.routineId && routineName.get(lastDone.routineId)
-                    ? ` · ${routineName.get(lastDone.routineId)}`
-                    : ""}{" "}
-                  · {volumeKg(lastSets).toLocaleString()} kg
+                    ? `, ${routineName.get(lastDone.routineId)}`
+                    : ""}
+                  , {volumeKg(lastSets).toLocaleString("en-GB")} kg moved
                 </p>
               )}
-              <div className="mt-3 flex flex-wrap gap-2">
-                {routines.slice(0, 3).map((r) => (
-                  <form key={r.id} action={startWorkout}>
-                    <input type="hidden" name="routineId" value={r.id} />
-                    <Button type="submit" variant="outline">
-                      Start {r.name}
-                    </Button>
-                  </form>
-                ))}
-                <form action={startWorkout}>
-                  <Button
-                    type="submit"
-                    variant={routines.length ? "ghost" : "primary"}
-                  >
-                    Start empty workout
-                  </Button>
-                </form>
-              </div>
+              {routines.length > 0 && (
+                <ul className="mt-4 divide-y divide-border border-y border-border">
+                  {routines.slice(0, 3).map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex items-center justify-between gap-3 py-2"
+                    >
+                      <span className="font-display text-xl font-bold">
+                        {r.name}
+                      </span>
+                      <form action={startWorkout}>
+                        <input type="hidden" name="routineId" value={r.id} />
+                        <Button
+                          type="submit"
+                          variant="outline"
+                          className="h-9"
+                          aria-label={`Start ${r.name}`}
+                        >
+                          Start
+                        </Button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <form action={startWorkout} className="mt-3">
+                <Button
+                  type="submit"
+                  variant={routines.length ? "ghost" : "primary"}
+                  className={routines.length ? "-ml-4" : undefined}
+                >
+                  Start empty workout
+                </Button>
+              </form>
             </>
           )}
         </Card>
@@ -192,27 +217,31 @@ async function Today() {
             <CardTitle>Weight</CardTitle>
           </div>
           {latest ? (
-            <p className="mt-2 text-sm">
-              <span className="text-2xl font-bold tabular-nums">
-                {latest.avg.toFixed(1)}
-              </span>{" "}
-              kg 7-day average
+            <div className="mt-3">
+              <p className="flex items-baseline gap-2">
+                <span className="font-display text-5xl leading-none font-extrabold tabular-nums">
+                  {latest.avg.toFixed(1)}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  kg, 7-day average
+                </span>
+              </p>
               {weekAgo && (
-                <span
-                  className={`ml-2 tabular-nums ${latest.avg - weekAgo.avg < 0 ? "text-brand" : "text-muted-foreground"}`}
+                <p
+                  className={`mt-1 text-sm font-medium tabular-nums ${latest.avg - weekAgo.avg < 0 ? "text-brand" : "text-muted-foreground"}`}
                 >
                   {latest.avg - weekAgo.avg > 0 ? "+" : ""}
                   {(latest.avg - weekAgo.avg).toFixed(1)} kg this week
-                </span>
+                </p>
               )}
-            </p>
+            </div>
           ) : (
             <p className="mt-2 text-sm text-muted-foreground">
-              No weigh-ins yet.
+              No weigh-ins yet. Log one below to start your trend.
             </p>
           )}
           {!weighedToday && (
-            <div className="mt-3">
+            <div className="mt-4">
               <WeightForm today={today} compact />
             </div>
           )}
@@ -234,7 +263,7 @@ async function Today() {
       )}
 
       {expiring.length > 0 && (
-        <Card className="border-amber-500/50">
+        <Card className="border-l-4 border-l-carbs">
           <CardTitle>Use soon</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
             {expiring
@@ -244,32 +273,54 @@ async function Today() {
               )
               .join(", ")}
           </p>
-          <Link href="/pantry" className="mt-2 inline-block text-sm text-brand">
+          <Link
+            href="/pantry"
+            className="mt-2 inline-block text-sm font-medium text-brand"
+          >
             Get meal ideas from your pantry
           </Link>
         </Card>
       )}
 
-      <Card>
-        <div className="flex items-baseline justify-between">
-          <CardTitle>Daily score</CardTitle>
-          <span className="text-2xl font-bold tabular-nums">
-            {todayScore.score}
-          </span>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Still open:{" "}
-          {todayScore.parts
-            .filter((p) => p.points === 0)
-            .map((p) => p.label.toLowerCase())
-            .join(", ") || "nothing, great day!"}
-        </p>
-        <Link href="/habits" className="mt-2 inline-block text-sm text-brand">
-          Check in sleep, steps and mood
-        </Link>
-      </Card>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <div className="flex items-baseline justify-between">
+            <CardTitle>Daily score</CardTitle>
+            <span className="font-display text-4xl leading-none font-extrabold tabular-nums">
+              {todayScore.score}
+              <span className="text-lg font-semibold text-muted-foreground">
+                {" "}
+                / 100
+              </span>
+            </span>
+          </div>
+          <div
+            aria-hidden
+            className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-[2px]"
+          >
+            {todayScore.parts.map((p) => (
+              <span
+                key={p.key}
+                className={p.points ? "bg-brand" : "bg-muted"}
+                style={{ flexGrow: p.max }}
+              />
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {openParts.length
+              ? `Still open: ${openParts.map((p) => p.label.toLowerCase()).join(", ")}.`
+              : "Everything ticked off today."}
+          </p>
+          <Link
+            href="/habits"
+            className="mt-2 inline-block text-sm font-medium text-brand"
+          >
+            Check in sleep, steps and mood
+          </Link>
+        </Card>
 
-      <WaterCard waterMl={habit?.waterMl ?? 0} />
+        <WaterCard waterMl={habit?.waterMl ?? 0} />
+      </div>
     </div>
   );
 }
