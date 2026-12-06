@@ -101,7 +101,7 @@ export function BarcodeScanner({ day, meal }: { day: string; meal: string }) {
       {scanning && (
         <video
           ref={video}
-          className="w-full max-w-sm rounded-lg bg-black"
+          className="w-full max-w-sm rounded-md bg-black"
           muted
           playsInline
         />

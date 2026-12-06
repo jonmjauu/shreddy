@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 
 import type { ApiError } from '@/lib/api';
-import { Space, useColors } from '@/lib/theme';
+import { Fonts, Space, useColors } from '@/lib/theme';
 
 export function Screen({
   children,
@@ -58,6 +58,7 @@ export function T({
   children,
   size = 15,
   bold,
+  display,
   tone = 'default',
   style,
   numberOfLines,
@@ -66,20 +67,34 @@ export function T({
   children: ReactNode;
   size?: number;
   bold?: boolean;
+  /** Big Shoulders, for numbers and titles. */
+  display?: boolean;
   tone?: Tone;
   style?: TextStyle;
   numberOfLines?: number;
   selectable?: boolean;
 }) {
   const c = useColors();
-  const color = { default: c.text, muted: c.muted, brand: c.brand, danger: c.danger, warn: c.warn }[
-    tone
-  ];
+  const color = {
+    default: c.text,
+    muted: c.muted,
+    brand: c.brand,
+    danger: c.danger,
+    warn: c.warn,
+  }[tone];
   return (
     <Text
       numberOfLines={numberOfLines}
       selectable={selectable}
-      style={[{ color, fontSize: size, fontWeight: bold ? '600' : '400' }, style]}>
+      style={[
+        {
+          color,
+          fontSize: size,
+          fontFamily: display ? Fonts.display : bold ? Fonts.semibold : Fonts.regular,
+          fontVariant: display ? ['tabular-nums'] : undefined,
+        },
+        style,
+      ]}>
       {children}
     </Text>
   );
@@ -123,7 +138,14 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={fg} />
       ) : (
-        <Text style={{ color: fg, fontWeight: '600', fontSize: small ? 14 : 16 }}>{title}</Text>
+        <Text
+          style={{
+            color: fg,
+            fontFamily: Fonts.semibold,
+            fontSize: small ? 14 : 16,
+          }}>
+          {title}
+        </Text>
       )}
     </Pressable>
   );
@@ -133,13 +155,22 @@ export function Field({ label, ...props }: TextInputProps & { label?: string }) 
   const c = useColors();
   return (
     <View style={{ gap: Space.xs, flexGrow: 1 }}>
-      {label ? <T size={13} tone="muted">{label}</T> : null}
+      {label ? (
+        <T size={13} tone="muted">
+          {label}
+        </T>
+      ) : null}
       <TextInput
         placeholderTextColor={c.muted}
         {...props}
         style={[
           styles.input,
-          { color: c.text, borderColor: c.border, backgroundColor: c.background },
+          {
+            color: c.text,
+            borderColor: c.border,
+            backgroundColor: c.background,
+            fontFamily: Fonts.regular,
+          },
           props.style,
         ]}
       />
@@ -156,11 +187,13 @@ export function Row({
   style?: ViewStyle;
   gap?: number;
 }) {
-  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, style]}>{children}</View>;
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, style]}>{children}</View>
+  );
 }
 
 /** Progress bar; turns red when over target. */
-export function Bar({ value, max }: { value: number; max: number }) {
+export function Bar({ value, max, color }: { value: number; max: number; color?: string }) {
   const c = useColors();
   const pct = max > 0 ? Math.min(1, value / max) : 0;
   return (
@@ -170,7 +203,7 @@ export function Bar({ value, max }: { value: number; max: number }) {
           width: `${pct * 100}%`,
           height: '100%',
           borderRadius: 4,
-          backgroundColor: value > max * 1.05 ? c.danger : c.brand,
+          backgroundColor: value > max * 1.05 ? c.danger : (color ?? c.brand),
         }}
       />
     </View>
@@ -213,9 +246,19 @@ export function Chip({
       accessibilityState={{ selected }}
       style={[
         styles.chip,
-        { borderColor: selected ? c.brand : c.border, backgroundColor: selected ? c.brand : 'transparent' },
+        {
+          borderColor: selected ? c.brand : c.border,
+          backgroundColor: selected ? c.brand : 'transparent',
+        },
       ]}>
-      <Text style={{ color: selected ? '#fff' : c.text, fontSize: 14 }}>{label}</Text>
+      <Text
+        style={{
+          color: selected ? '#fff' : c.text,
+          fontSize: 14,
+          fontFamily: Fonts.medium,
+        }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -223,40 +266,52 @@ export function Chip({
 const styles = StyleSheet.create({
   screen: { padding: Space.lg, gap: Space.md, paddingBottom: 120 },
   card: {
-    borderRadius: 14,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 6,
+    borderWidth: 1,
     padding: Space.lg,
     gap: Space.sm,
   },
   button: {
     minHeight: 48,
-    borderRadius: 12,
-    borderCurve: 'continuous',
+    borderRadius: 6,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Space.lg,
   },
-  buttonSmall: { minHeight: 36, paddingHorizontal: Space.md, borderRadius: 10 },
+  buttonSmall: { minHeight: 36, paddingHorizontal: Space.md, borderRadius: 6 },
   input: {
     minHeight: 46,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 6,
     paddingHorizontal: Space.md,
     fontSize: 16,
   },
-  bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Space.xl },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  bar: { height: 8, borderRadius: 2, overflow: 'hidden' },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Space.xl,
+  },
+  chip: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
 });
 
 /** Large title at the top of a tab (tabs have no navigation bar). */
 export function Heading({ title, right }: { title: string; right?: ReactNode }) {
   return (
     // On web (used only for testing) the tab bar floats over the top of the page.
-    <Row style={{ justifyContent: 'space-between', paddingTop: Platform.OS === 'web' ? 72 : Space.sm }}>
-      <T size={32} bold numberOfLines={1} style={{ flexShrink: 1 }}>
+    <Row
+      style={{
+        justifyContent: 'space-between',
+        paddingTop: Platform.OS === 'web' ? 72 : Space.sm,
+      }}>
+      <T size={44} display numberOfLines={1} style={{ flexShrink: 1, lineHeight: 48 }}>
         {title}
       </T>
       {right}

@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     maxHeight: 140,
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 6,
     paddingHorizontal: Space.md,
     paddingTop: 10,
     paddingBottom: 10,

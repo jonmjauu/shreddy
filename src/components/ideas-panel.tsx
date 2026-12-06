@@ -89,7 +89,7 @@ export function IdeasPanel({
                 {ideas.pairings.map((p) => (
                   <li
                     key={p.name}
-                    className="rounded-lg border border-border px-3 py-1.5 text-sm"
+                    className="rounded-md border border-border px-3 py-1.5 text-sm"
                     title={p.reason}
                   >
                     <span className="font-medium">{p.name}</span>{" "}
@@ -132,7 +132,7 @@ function MealIdea({ meal }: { meal: Ideas["meals"][number] }) {
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   return (
-    <div className="rounded-lg border border-border p-3">
+    <div className="rounded-md border border-border p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-medium">{meal.name}</p>
         <p className="text-sm tabular-nums text-muted-foreground">

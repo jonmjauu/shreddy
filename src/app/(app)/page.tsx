@@ -263,7 +263,7 @@ async function Today() {
       )}
 
       {expiring.length > 0 && (
-        <Card className="border-l-4 border-l-carbs">
+        <Card className="border-l-4 border-l-foreground/60">
           <CardTitle>Use soon</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
             {expiring

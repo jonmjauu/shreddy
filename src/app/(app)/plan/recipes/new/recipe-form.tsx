@@ -64,7 +64,7 @@ export function RecipeForm() {
           id="steps"
           name="steps"
           rows={3}
-          className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm"
+          className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
         />
       </Field>
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}

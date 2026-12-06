@@ -133,10 +133,10 @@ export function DeviceImporter({ defaultSince }: { defaultSince: string }) {
             type="date"
             value={since}
             onChange={(e) => setSince(e.target.value)}
-            className="mt-1 block h-10 rounded-lg border border-border bg-transparent px-3 text-sm"
+            className="mt-1 block h-10 rounded-md border border-border bg-transparent px-3 text-sm"
           />
         </label>
-        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white">
+        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white">
           <Upload className="size-4" /> Choose files
           <input
             type="file"
@@ -151,7 +151,7 @@ export function DeviceImporter({ defaultSince }: { defaultSince: string }) {
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
       {preview && preview.length > 0 && (
         <>
-          <div className="max-h-64 overflow-auto rounded-lg border border-border">
+          <div className="max-h-64 overflow-auto rounded-md border border-border">
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-card text-left text-muted-foreground">
                 <tr>

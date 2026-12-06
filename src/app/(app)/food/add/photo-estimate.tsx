@@ -102,7 +102,7 @@ export function PhotoEstimate({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted">
+        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-border px-4 text-sm font-medium hover:bg-muted">
           <Camera className="size-4" /> Take or choose photo
           <input
             type="file"
@@ -129,7 +129,7 @@ export function PhotoEstimate({
               <img
                 src={preview}
                 alt="Meal photo"
-                className="size-20 rounded-lg object-cover"
+                className="size-20 rounded-md object-cover"
               />
             )}
             <p className="text-xs text-muted-foreground">

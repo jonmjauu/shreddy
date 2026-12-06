@@ -40,7 +40,7 @@ async function Habits() {
       <Card>
         <div className="flex items-baseline justify-between">
           <CardTitle>Today&apos;s score</CardTitle>
-          <span className="text-3xl font-bold tabular-nums" data-testid="score">
+          <span className="font-display text-5xl leading-none font-extrabold tabular-nums" data-testid="score">
             {score}
           </span>
         </div>
@@ -115,7 +115,7 @@ async function Habits() {
             const n = streak(days, today, s.ok);
             return (
               <li key={s.key}>
-                <p className="text-2xl font-bold tabular-nums">{n}</p>
+                <p className="font-display text-3xl font-extrabold tabular-nums">{n}</p>
                 <p className="text-xs text-muted-foreground">
                   {s.label} · day{n === 1 ? "" : "s"}
                 </p>

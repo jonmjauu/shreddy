@@ -36,7 +36,7 @@ export default function SettingsPage() {
           <div className="mt-4 flex flex-wrap gap-3">
             <a
               href="/api/export"
-              className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand/90"
+              className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand/90"
             >
               Export data
             </a>

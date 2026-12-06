@@ -2,17 +2,30 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { Bar, Button, Heading, Card, Chip, ErrorNote, Field, Loading, Row, Screen, T } from '@/components/ui';
+import { FoodToday } from '@/components/barbell';
+import {
+  Button,
+  Heading,
+  Card,
+  Chip,
+  ErrorNote,
+  Field,
+  Loading,
+  Row,
+  Screen,
+  T,
+} from '@/components/ui';
 import { useClient } from '@/lib/auth';
 import { localDay, round } from '@/lib/day';
 import { enqueue, flush, pendingCount, subscribe } from '@/lib/queue';
-import { Space } from '@/lib/theme';
+import { Space, useColors } from '@/lib/theme';
 import { useLoad } from '@/lib/use-load';
 
 const MOODS = ['😣', '😕', '😐', '🙂', '😄'];
 
 export default function TodayScreen() {
   const client = useClient();
+  const c = useColors();
   const { data, error, refreshing, refresh, reload } = useLoad(() => client.today(localDay()));
   const [pending, setPending] = useState(0);
   const [weight, setWeight] = useState('');
@@ -31,7 +44,14 @@ export default function TodayScreen() {
     if (sent) reload();
   }
 
-  if (!data) return error ? <Screen><ErrorNote error={error} onRetry={refresh} /></Screen> : <Loading />;
+  if (!data)
+    return error ? (
+      <Screen>
+        <ErrorNote error={error} onRetry={refresh} />
+      </Screen>
+    ) : (
+      <Loading />
+    );
 
   const goal = data.goal;
   const day = data.day;
@@ -44,67 +64,43 @@ export default function TodayScreen() {
           {pending} change{pending === 1 ? '' : 's'} waiting to sync
         </T>
       ) : null}
-      {note ? <T tone="brand" size={13}>{note}</T> : null}
-
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T bold>Daily score</T>
-          <T size={28} bold tone="brand">
-            {data.score.score}
-          </T>
-        </Row>
-        <T size={13} tone="muted">
-          {data.score.parts.map((p) => `${p.label} ${p.points}/${p.max}`).join(' · ')}
+      {note ? (
+        <T tone="brand" size={13}>
+          {note}
         </T>
-      </Card>
+      ) : null}
 
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T bold>Calories</T>
-          <T tone="muted">
-            {Math.round(data.totals.kcal)}
-            {goal ? ` / ${goal.kcalTarget} kcal` : ' kcal'}
-          </T>
-        </Row>
+      <View style={{ gap: Space.md, paddingVertical: Space.sm }}>
         {goal ? (
-          <>
-            <Bar value={data.totals.kcal} max={goal.kcalTarget} />
-            <T size={13} tone="muted">
-              {data.remaining && data.remaining.kcal >= 0
-                ? `${Math.round(data.remaining.kcal)} kcal left`
-                : `${Math.round(-(data.remaining?.kcal ?? 0))} kcal over`}
-            </T>
-            {(
-              [
-                ['Protein', data.totals.proteinG, goal.proteinG],
-                ['Carbs', data.totals.carbsG, goal.carbsG],
-                ['Fat', data.totals.fatG, goal.fatG],
-              ] as const
-            ).map(([label, v, max]) => (
-              <View key={label} style={{ gap: 2 }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <T size={13}>{label}</T>
-                  <T size={13} tone="muted">
-                    {Math.round(v)} / {max} g
-                  </T>
-                </Row>
-                <Bar value={v} max={max} />
-              </View>
-            ))}
-          </>
+          <FoodToday totals={data.totals} goal={goal} />
         ) : (
-          <T size={13} tone="muted">Set a goal on the website to see targets.</T>
+          <>
+            <T display size={44} style={{ lineHeight: 46 }}>
+              Set your goal to load the bar
+            </T>
+            <T tone="muted">
+              {Math.round(data.totals.kcal)} kcal so far. Set a goal on the website to see targets.
+            </T>
+          </>
         )}
         <Row>
           <Button small variant="secondary" title="Log food" onPress={() => router.push('/food')} />
-          <Button small variant="secondary" title="Plan dinner" onPress={() => router.push('/dinner')} />
+          <Button
+            small
+            variant="secondary"
+            title="Plan dinner"
+            onPress={() => router.push('/dinner')}
+          />
         </Row>
-      </Card>
+      </View>
 
       {data.activeWorkout ? (
         <Card>
           <T bold>Workout in progress</T>
-          <Button title="Continue workout" onPress={() => router.push(`/workout/${data.activeWorkout!.id}`)} />
+          <Button
+            title="Continue workout"
+            onPress={() => router.push(`/workout/${data.activeWorkout!.id}`)}
+          />
         </Card>
       ) : data.program && !data.program.finished ? (
         <Card>
@@ -125,19 +121,80 @@ export default function TodayScreen() {
       ) : null}
 
       <Card>
-        <T bold>Water</T>
-        <T tone="muted">{((data.habit?.waterMl ?? 0) / 1000).toFixed(2)} L today</T>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T bold>Water</T>
+          <T size={13} tone="muted">
+            {((data.habit?.waterMl ?? 0) / 1000).toFixed(2)} of 2.5 L
+          </T>
+        </Row>
+        <View
+          accessible
+          accessibilityLabel={`${Math.min(10, Math.floor((data.habit?.waterMl ?? 0) / 250))} of 10 glasses`}
+          style={{ flexDirection: 'row', gap: 4 }}>
+          {Array.from({ length: 10 }, (_, i) => {
+            const full = i < Math.floor((data.habit?.waterMl ?? 0) / 250);
+            return (
+              <View
+                key={i}
+                style={{
+                  flex: 1,
+                  height: 26,
+                  borderWidth: 2,
+                  borderTopWidth: 0,
+                  borderBottomLeftRadius: 4,
+                  borderBottomRightRadius: 4,
+                  borderColor: full ? c.text : c.border,
+                  backgroundColor: full ? c.text : 'transparent',
+                  opacity: full ? 0.75 : 1,
+                }}
+              />
+            );
+          })}
+        </View>
         <Row>
           {[250, 500].map((ml) => (
             <Button
               key={ml}
               small
               variant="secondary"
-              title={`+${ml} ml`}
+              title={`Add ${ml} ml`}
               onPress={() => quick({ kind: 'water', day, ml }, `Added ${ml} ml.`)}
             />
           ))}
         </Row>
+      </Card>
+
+      <Card>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <T bold>Daily score</T>
+          <T display size={40} style={{ lineHeight: 42 }}>
+            {data.score.score}
+            <T size={15} tone="muted">
+              {' '}
+              / 100
+            </T>
+          </T>
+        </Row>
+        <View style={{ flexDirection: 'row', gap: 2, height: 8 }}>
+          {data.score.parts.map((p) => (
+            <View
+              key={p.key}
+              style={{
+                flexGrow: p.max,
+                borderRadius: 1,
+                backgroundColor: p.points ? c.brand : c.border,
+              }}
+            />
+          ))}
+        </View>
+        <T size={13} tone="muted">
+          {data.score.parts.filter((p) => !p.points).length
+            ? `Still open: ${data.score.parts
+                .filter((p) => !p.points)
+                .map((p) => p.label.toLowerCase())
+                .join(', ')}.`
+            : 'Everything ticked off today.'}
+        </T>
       </Card>
 
       <Card>
@@ -171,12 +228,22 @@ export default function TodayScreen() {
       <Card>
         <T bold>Weight</T>
         {data.weight ? (
-          <T tone="muted">
-            {data.weight.kg} kg · 7-day average {round(data.weight.avg7, 1)} kg
-            {data.weight.weekChange !== null
-              ? ` (${data.weight.weekChange > 0 ? '+' : ''}${data.weight.weekChange} kg this week)`
-              : ''}
-          </T>
+          <View>
+            <Row style={{ alignItems: 'flex-end' }}>
+              <T display size={48} style={{ lineHeight: 48 }}>
+                {round(data.weight.avg7, 1).toFixed(1)}
+              </T>
+              <T size={13} tone="muted" style={{ paddingBottom: 6 }}>
+                kg, 7-day average
+              </T>
+            </Row>
+            {data.weight.weekChange !== null ? (
+              <T size={13} tone={data.weight.weekChange < 0 ? 'brand' : 'muted'}>
+                {data.weight.weekChange > 0 ? '+' : ''}
+                {data.weight.weekChange} kg this week
+              </T>
+            ) : null}
+          </View>
         ) : (
           <T tone="muted">No weigh-ins yet.</T>
         )}

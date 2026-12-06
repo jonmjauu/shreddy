@@ -119,7 +119,7 @@ export function CoachChat({ initial }: { initial: ChatMessage[] }) {
           rows={1}
           placeholder="Ask your coach…"
           aria-label="Message"
-          className="min-h-10 flex-1 resize-none rounded-lg border border-border bg-transparent px-3 py-2 text-sm"
+          className="min-h-10 flex-1 resize-none rounded-md border border-border bg-transparent px-3 py-2 text-sm"
         />
         <Button
           type="submit"

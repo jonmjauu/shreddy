@@ -86,7 +86,7 @@ async function Photos() {
                 <img
                   src={`/api/photos/${p.id}`}
                   alt={`${p.pose} photo from ${p.takenOn}`}
-                  className="aspect-[3/4] w-full rounded-lg object-cover"
+                  className="aspect-[3/4] w-full rounded-md object-cover"
                 />
                 <Caption p={p} />
               </div>
@@ -110,7 +110,7 @@ async function Photos() {
                   src={`/api/photos/${p.id}`}
                   alt={`${p.pose ?? "progress"} photo from ${p.takenOn}`}
                   loading="lazy"
-                  className="aspect-[3/4] w-full rounded-lg object-cover"
+                  className="aspect-[3/4] w-full rounded-md object-cover"
                 />
                 <div className="flex items-start justify-between gap-2">
                   <Caption p={p} />
